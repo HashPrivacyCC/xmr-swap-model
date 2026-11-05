@@ -14,12 +14,26 @@ export interface GasDripInput {
   readonly feeBufferBps: number;
 }
 
+/**
+ * Wei a receiving address must hold to pay for a claim: gas limit times max fee
+ * per gas, with no buffer.
+ *
+ * @throws RangeError if the gas limit is not a positive integer or the max fee is not positive.
+ */
 export function requiredClaimFundsWei(gasLimit: number, maxFeePerGasWei: bigint): bigint {
   if (!Number.isInteger(gasLimit) || gasLimit < 1) throw new RangeError("gasLimit must be a positive integer");
   if (maxFeePerGasWei <= 0n) throw new RangeError("maxFeePerGasWei must be positive");
   return BigInt(gasLimit) * maxFeePerGasWei;
 }
 
+/**
+ * Wei to drip to a fresh address so it can pay for its own claim. This is the
+ * required claim funds scaled by the fee buffer and rounded up to a whole wei,
+ * so the drip is never below the required funds.
+ *
+ * @throws RangeError if the fee buffer is not an integer of at least 10000, or if
+ * the inputs to {@link requiredClaimFundsWei} are invalid.
+ */
 export function recommendedDripWei(input: GasDripInput): bigint {
   if (!Number.isInteger(input.feeBufferBps) || input.feeBufferBps < 10_000) {
     throw new RangeError("feeBufferBps must be an integer of at least 10000");
