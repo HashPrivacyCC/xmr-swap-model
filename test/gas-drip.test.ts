@@ -93,3 +93,37 @@ describe("drip rounding and bounds", () => {
     expect(() => requiredClaimFundsWei(10, -1n)).toThrow(RangeError);
   });
 });
+
+describe("claim route details", () => {
+  const required = 1_000n;
+  it("a drip on top of a partial balance can unblock the claim", () => {
+    const a = assessClaimRoute("self-with-gas-drip", { userBalanceWei: 400n, dripWei: 600n, requiredWei: required });
+    expect(a.verdict).toBe("safe");
+    expect(a.canClaim).toBe(true);
+  });
+  it("self ignores a drip amount, since no drip is sent on that route", () => {
+    const a = assessClaimRoute("self", { userBalanceWei: 0n, dripWei: required, requiredWei: required });
+    expect(a.verdict).toBe("blocked");
+  });
+  it("always explains the verdict with at least one reason", () => {
+    for (const route of ["self", "self-with-gas-drip", "relayed-by-counterparty"] as const) {
+      const a = assessClaimRoute(route, { userBalanceWei: 0n, dripWei: 0n, requiredWei: required });
+      expect(a.route).toBe(route);
+      expect(a.reasons.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("relayer outcome fields", () => {
+  it("echoes the submit time and the T1 time it was given", () => {
+    const o = relayerCounterpartyOutcome(2_000, 1_500);
+    expect(o.t1At).toBe(2_000);
+    expect(o.relayerSubmitAt).toBe(1_500);
+  });
+  it("completing the swap and taking both sides are mutually exclusive", () => {
+    for (const at of [0, 999, 1_000, 1_001, Number.POSITIVE_INFINITY]) {
+      const o = relayerCounterpartyOutcome(1_000, at);
+      expect(o.swapCompletes).toBe(!o.relayerTakesBothSides);
+    }
+  });
+});
