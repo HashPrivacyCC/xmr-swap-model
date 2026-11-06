@@ -18,6 +18,7 @@
 | Zone | The classification of a claim time: `safe`, `unsafe-margin` or `late` |
 | Gas drip | A small amount of gas money sent to a fresh zero balance address so the user can pay for their own claim |
 | Relayed claim | A claim submitted by someone else. If that someone is the counterparty, it is always unsafe, see [CLAIM-SAFETY.md](CLAIM-SAFETY.md) |
+| Claim route | How the claim reaches the chain: `self`, `self-with-gas-drip` or `relayed-by-counterparty`. Each gets a verdict of `safe`, `blocked` or `unsafe` |
 | Chain profile | Plain data describing a swap contract chain: block time, claim inclusion blocks, poll time and whether a data posting fee counts against the gas limit |
 | Corridor | A direct ETH<>XMR pair on one chain profile, see [CORRIDORS.md](CORRIDORS.md) |
 | Data posting component | The part of the gas used that pays for posting transaction data to a lower layer. It moves with outside prices, so a fixed gas limit can start to fail |
