@@ -21,6 +21,7 @@
 | Chain profile | Plain data describing a swap contract chain: block time, claim inclusion blocks, poll time and whether a data posting fee counts against the gas limit |
 | Corridor | A direct ETH<>XMR pair on one chain profile, see [CORRIDORS.md](CORRIDORS.md) |
 | Data posting component | The part of the gas used that pays for posting transaction data to a lower layer. It moves with outside prices, so a fixed gas limit can start to fail |
+| Fee buffer | A multiplier on the required claim funds, in basis points where 10000 is 1x, applied to the gas drip so a rise in the fee does not leave the claim short. It must be at least 10000 |
 | Detection latency | How late a watcher that polls event logs can see an event. One worst case poll is added each time a party must notice something before acting |
 | Clock skew | Allowed difference between a party's clock and contract time |
 | Congestion factor | A multiplier of at least 1 applied to claim inclusion time for a busy period |

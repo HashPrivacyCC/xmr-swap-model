@@ -26,6 +26,14 @@ No. Each corridor keeps the whole swap on one network: Robinhood Chain, Base or 
 
 On a layer 2 the claim can need more gas than expected because of data posting costs, and block times differ from Ethereum. The model keeps a separate profile so the claim window is sized for the network it runs on.
 
+## Why does the XMR holder need gas drip at all?
+
+The XMR holder receives ETH at a fresh address with a zero balance, and a claim costs gas. Without a drip the user cannot send the claim. The drip only sends gas money. The user still holds `b` and submits the claim, so the operator learns nothing early. The amount is the claim gas limit times the max fee per gas, scaled by a fee buffer and rounded up. See `recommendedDripWei` in [API.md](API.md).
+
+## Can the counterparty submit the claim for the user?
+
+The model treats it as unsafe. A relayer that is also the counterparty holds `b` before the claim is public and decides when to submit. If it waits until `T1`, it refunds and can then take both sides. See [CLAIM-SAFETY.md](CLAIM-SAFETY.md).
+
 ## How do I propose different numbers?
 
 Open an issue with the inputs you would change and why, or a pull request that changes the profile and the tests that depend on it. Changes to the protocol itself go through the [MIP process](https://github.com/MurkPrivacy/mips).
