@@ -128,3 +128,27 @@ describe("recommendWindows", () => {
     expect(() => recommendWindows({ profile: l1, congestionFactor: 0.5 })).toThrow(RangeError);
   });
 });
+
+describe("fixed limit boundaries", () => {
+  it("passes exactly at the limit and fails one unit above it", () => {
+    expect(checkFixedLimit(150_000, 100_000, 50_000).ok).toBe(true);
+    const over = checkFixedLimit(150_000, 100_000, 50_001);
+    expect(over.ok).toBe(false);
+    expect(over.shortfallGas).toBe(1);
+  });
+  it("reports the data posting component above which the limit fails", () => {
+    const c = checkFixedLimit(150_000, 100_000, 0);
+    expect(c.failsAboveDataPostingGas).toBe(50_000);
+    expect(checkFixedLimit(150_000, 100_000, c.failsAboveDataPostingGas).ok).toBe(true);
+    expect(checkFixedLimit(150_000, 100_000, c.failsAboveDataPostingGas + 1).ok).toBe(false);
+  });
+  it("the recommended limit grows with the data component and never drops below the base", () => {
+    let last = 0;
+    for (const d of [0, 1_000, 10_000, 100_000]) {
+      const r = recommendGasLimit({ executionGas: 90_000, dataPostingGas: d, safetyMultiplier: 1.2 });
+      expect(r.recommendedGasLimit).toBeGreaterThanOrEqual(r.baseGas);
+      expect(r.recommendedGasLimit).toBeGreaterThan(last);
+      last = r.recommendedGasLimit;
+    }
+  });
+});
