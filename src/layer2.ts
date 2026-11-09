@@ -28,6 +28,14 @@ function checkGas(name: string, v: number, min: number): void {
   if (!Number.isFinite(v) || v < min) throw new RangeError(`${name} must be a finite number of at least ${min}`);
 }
 
+/**
+ * Gas limit for a call: (execution gas + data posting gas) times the safety
+ * multiplier, rounded up to a whole unit. Also reports the base gas and the
+ * headroom the multiplier adds.
+ *
+ * @throws RangeError if execution gas is below 1, data posting gas is below 0,
+ * the multiplier is below 1, or any value is not finite.
+ */
 export function recommendGasLimit(input: GasLimitInput): GasLimitRecommendation {
   checkGas("executionGas", input.executionGas, 1);
   checkGas("dataPostingGas", input.dataPostingGas, 0);
