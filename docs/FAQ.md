@@ -37,3 +37,7 @@ The model treats it as unsafe. A relayer that is also the counterparty holds `b`
 ## How do I propose different numbers?
 
 Open an issue with the inputs you would change and why, or a pull request that changes the profile and the tests that depend on it. Changes to the protocol itself go through the [MIP process](https://github.com/MurkPrivacy/mips).
+
+## What does the model leave out?
+
+It has no Monero cryptography, no real contract and no network access. Keys and proofs are represented by labels, time is a number that the caller supplies, and chain behavior comes from plain profile data. The list of what is out of scope is in the [README](../README.md). A passing scenario shows that the rules are consistent, not that a real swap is safe.
