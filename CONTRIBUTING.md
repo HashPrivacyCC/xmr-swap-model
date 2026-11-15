@@ -24,6 +24,7 @@ This applies only after a written agreement.
 
 ## Style
 
+- Run `npm run check` before opening a pull request. It runs the typecheck, the tests and the build.
 - TypeScript strict, ESM, no `any`, no runtime dependencies.
 - The state machine stays pure and deterministic: no clocks, randomness, I/O or network.
 - Use the spec's terms: ETH holder, XMR holder, joint address, adaptor secret, `T0`, `T1`.
