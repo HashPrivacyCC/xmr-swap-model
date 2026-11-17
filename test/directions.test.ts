@@ -154,3 +154,15 @@ describe("fundsLocked and summarizeOutcome edge cases", () => {
     expect(summarizeOutcome(r).holdings).toEqual({ ethHolder: { eth: false, xmr: false }, xmrHolder: { eth: true, xmr: false } });
   });
 });
+
+describe("direction roles", () => {
+  it("the ETH holder always locks first and the XMR holder always locks second", () => {
+    for (const d of DIRECTIONS) {
+      const i = directionInfo(d);
+      expect(i.locksFirst).toBe("ethHolder");
+      expect(i.locksSecond).toBe("xmrHolder");
+      expect(partyOf(d, i.user)).toBe("user");
+      expect(partyOf(d, i.operator)).toBe("operator");
+    }
+  });
+});
