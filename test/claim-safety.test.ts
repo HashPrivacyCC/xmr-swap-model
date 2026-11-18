@@ -209,3 +209,14 @@ describe("claim safety properties", () => {
     }
   });
 });
+
+describe("claim safety boundary", () => {
+  it("the latest safe claim time is the first second inside the margin", () => {
+    const t1 = 5000;
+    const margin = 240;
+    const edge = latestSafeClaimTime(t1, margin);
+    expect(classifyClaim(t1, edge - 1, margin).zone).toBe("safe");
+    expect(classifyClaim(t1, edge, margin).zone).toBe("unsafe-margin");
+    expect(classifyClaim(t1, t1, margin).zone).toBe("late");
+  });
+});
