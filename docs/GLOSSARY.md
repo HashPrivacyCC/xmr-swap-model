@@ -6,6 +6,7 @@
 | --- | --- |
 | ETH holder | The party that starts with ETH and wants XMR. Locks first in `eth-to-xmr`, and is the party that signals ready |
 | XMR holder | The party that starts with XMR and wants ETH. Locks second and claims the ETH |
+| User, operator | The two parties of a model scenario. The user is the person who starts the swap, the operator is the counterparty or liquidity provider. Which of them is the ETH holder depends on the direction, see [WALKTHROUGH.md](WALKTHROUGH.md) |
 | Joint address | The Monero address that holds the locked XMR. Spending it needs both secrets, `a` and `b` |
 | Adaptor secret | The secret `b`. It is published by the claim transaction, which is why a claim that fails after being broadcast still leaks it |
 | `a` | The ETH holder's secret half. It is published by the refund |
