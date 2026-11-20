@@ -115,3 +115,12 @@ describe("recommendWindows monotonicity", () => {
     expect(b.claimSafetyMarginSec).toBe(a.claimSafetyMarginSec);
   });
 });
+
+describe("recommendWindows ordering", () => {
+  it("keeps T1 after T0 for every chain profile", () => {
+    for (const profile of Object.values(CHAIN_PROFILES)) {
+      const w = recommendWindows({ profile });
+      expect(w.t1Sec).toBeGreaterThan(w.t0Sec);
+    }
+  });
+});
