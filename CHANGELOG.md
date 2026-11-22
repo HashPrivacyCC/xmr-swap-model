@@ -22,6 +22,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - FAQ entries on the gas drip and counterparty relayed claims, and glossary entries for claim route and fee buffer.
 - Tests for partial balance drips, relayer outcome fields and fixed gas limit boundaries.
 
+- Tests for lock order across directions, claim safety zone boundaries and the order of `T0` and `T1` for every chain profile.
+- FAQ entry on what the model leaves out, and glossary entry for user and operator.
+
 ### Changed
 
 - JSDoc on the timelock calculator, gas drip and `recommendGasLimit` exports. No behavior change.
