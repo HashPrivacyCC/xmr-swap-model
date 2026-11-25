@@ -7,10 +7,10 @@
 | Shape | Who is hurt | Where to see it |
 | --- | --- | --- |
 | Second locker never locks | The first locker, by waiting. Funds return on refund | `grief-abandoned-lock` in `directionScenarios` |
-| Free option: both locked, the ETH holder stalls | The XMR holder, whose XMR stays locked until the ETH holder refunds and publishes `a` | `grief-free-option` |
-| Ready, the XMR holder never claims | The ETH holder waits until `T1`, then refunds | `grief-no-claim`, and `punish` |
+| Free option: both locked, the HYPE holder stalls | The XMR holder, whose XMR stays locked until the HYPE holder refunds and publishes `a` | `grief-free-option` |
+| Ready, the XMR holder never claims | The HYPE holder waits until `T1`, then refunds | `grief-no-claim`, and `punish` |
 | Claim broadcast inside the safety margin | The XMR holder. The claim can miss `T1` and still show `b` | `claim-in-margin` in `claimSafetyScenarios` |
-| Claim after `T1` | The XMR holder. The claim is rejected, `b` is visible, the ETH holder refunds and sweeps | `claim-after-deadline-leak` |
+| Claim after `T1` | The XMR holder. The claim is rejected, `b` is visible, the HYPE holder refunds and sweeps | `claim-after-deadline-leak` |
 | Relayed claim by the counterparty | The XMR holder. The relayer holds `b` and can wait past `T1` | `relayedClaimByCounterparty`, `relayerCounterpartyOutcome` |
 | Claim into a zero balance address | The XMR holder, who cannot pay for the claim | `assessClaimRoute` with `self`, and the `gas-drip` example |
 | Fixed gas limit on a chain with a data posting fee | The XMR holder. The claim can start failing with no change to the contract | `checkFixedLimit`, `sweepDataPosting` |

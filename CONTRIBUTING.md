@@ -27,7 +27,7 @@ This applies only after a written agreement.
 - Run `npm run check` before opening a pull request. It runs the typecheck, the tests and the build.
 - TypeScript strict, ESM, no `any`, no runtime dependencies.
 - The state machine stays pure and deterministic: no clocks, randomness, I/O or network.
-- Use the spec's terms: ETH holder, XMR holder, joint address, adaptor secret, `T0`, `T1`.
+- Use the spec's terms: HYPE holder, XMR holder, joint address, adaptor secret, `T0`, `T1`.
 - Do not describe the model as audited, deployed or safe for funds.
 - No invented numbers. Parameter defaults are placeholders and say so.
 - Use commas, colons and periods. Do not use em dashes.

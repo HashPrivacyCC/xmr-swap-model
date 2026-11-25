@@ -4,13 +4,13 @@
 
 ## 1. The basic plan
 
-`computeTimelocks()` with no arguments gives offsets from the moment the ETH is locked.
+`computeTimelocks()` with no arguments gives offsets from the moment the HYPE is locked.
 
 | Part | Seconds | How it is made |
 | --- | --- | --- |
 | Counterparty lock allowance | 3600 | Time for the XMR holder to check the terms and broadcast the XMR lock |
 | Confirmation wait | 2400 | 10 confirmations x 120 s x variance factor 2 |
-| ETH holder online margin | 14400 | Slack so a briefly offline ETH holder can still signal ready |
+| HYPE holder online margin | 14400 | Slack so a briefly offline HYPE holder can still signal ready |
 | **T0** | **20400** | The three parts above, 1700 blocks of 12 s |
 | Claim window | 21840 | XMR holder online margin 21600 plus 20 blocks x 12 s for inclusion |
 | **T1** | **42240** | T0 plus the claim window, 3520 blocks |
@@ -19,11 +19,11 @@
 
 ## 2. The same swap with detection latency and a safety margin
 
-`recommendWindows` adds what the basic plan leaves out: event detection latency, clock skew and the claim safety margin. With the default inputs and the illustrative `ethereum-l1` profile:
+`recommendWindows` adds what the basic plan leaves out: event detection latency, clock skew and the claim safety margin. With the default inputs and the illustrative `hyperevm-l1` profile:
 
 | Part | Seconds |
 | --- | --- |
-| T0 components: lock allowance 3600, confirmation wait 2400, detection latency 60 (two polls of 30 s), clock skew 30, ETH holder online margin 14400 | 20490 |
+| T0 components: lock allowance 3600, confirmation wait 2400, detection latency 60 (two polls of 30 s), clock skew 30, HYPE holder online margin 14400 | 20490 |
 | **T0**, rounded up to whole 12 s blocks | **20496** |
 | Claim window components: XMR holder online margin 21600, detection latency 30, clock skew 30, claim safety margin 420 | 22080 |
 | **T1** | **42576** |
@@ -33,13 +33,13 @@ The margin of 420 s is 20 blocks x 12 s x congestion factor 1.5 = 360 s, plus 30
 
 ## 3. The same on the layer 2 profile
 
-The `layer-2-rollup` profile has a 2 s block time and 30 claim inclusion blocks, so the margin shrinks to 150 s and the windows come out at T0 20490 and T1 42300 (claim window 21810). The block time matters twice: it sets the rounding step and the time an inclusion takes. The data posting component does not change the windows. It changes the gas limit, see `recommendForProfile` and [PARAMETERS.md](PARAMETERS.md).
+The `elysium-l2` profile has a 2 s block time and 30 claim inclusion blocks, so the margin shrinks to 150 s and the windows come out at T0 20490 and T1 42300 (claim window 21810). The block time matters twice: it sets the rounding step and the time an inclusion takes. The data posting component does not change the windows. It changes the gas limit, see `recommendForProfile` and [PARAMETERS.md](PARAMETERS.md).
 
 ## 4. Reading a claim against the plan
 
 Take T1 = 42576 and a margin of 420 s.
 
-| Claim time (offset from the ETH lock) | `classifyClaim` zone | Why |
+| Claim time (offset from the HYPE lock) | `classifyClaim` zone | Why |
 | --- | --- | --- |
 | 40000 | `safe` | More than 420 s before T1 |
 | 42200 | `unsafe-margin` | 376 s before T1, inside the margin. It could miss T1 and still show `b` |

@@ -4,7 +4,7 @@ Research model. Not a working swap. This page explains one rule the model enforc
 
 ## The problem
 
-The claim is the step that publishes the secret `b`. The XMR holder claims the ETH, and the claim transaction carries `b` so the ETH holder can sweep the XMR.
+The claim is the step that publishes the secret `b`. The XMR holder claims the HYPE, and the claim transaction carries `b` so the HYPE holder can sweep the XMR.
 
 Whether a claim is valid depends on `T1`. Under the strict reading in [STATE-MACHINE.md](STATE-MACHINE.md) a claim at or after `T1` is rejected. But a transaction that is broadcast before `T1` can be included after it. When that happens the contract rejects it, the transaction reverts, and `b` is still readable:
 
@@ -15,7 +15,7 @@ So a claim that lands too close to `T1`, or after it, can fail and still reveal 
 
 ## What the counterparty does with a leaked b
 
-After `T1` the ETH holder can refund, which publishes `a`. If the ETH holder also read `b` from the failed claim, it now holds `a` and `b`, which are the two halves needed to spend the joint address. It keeps the refunded ETH and sweeps the XMR. The XMR holder is left with nothing, unless they recover the XMR first.
+After `T1` the HYPE holder can refund, which publishes `a`. If the HYPE holder also read `b` from the failed claim, it now holds `a` and `b`, which are the two halves needed to spend the joint address. It keeps the refunded HYPE and sweeps the XMR. The XMR holder is left with nothing, unless they recover the XMR first.
 
 The contract cannot prevent this, because it never sees who read what.
 
@@ -57,7 +57,7 @@ With the illustrative defaults (20 blocks of 12 s, factor 1.5, 30 s detection, 3
 
 - `claim-with-margin`: claim just outside the margin. Not flagged.
 - `claim-in-margin`: claim inside the margin. It lands in time and succeeds, and the simulator flags it as unsafe.
-- `claim-after-deadline-leak`: the rule is ignored. The claim lands after `T1`, is rejected, and `b` is exposed. The ETH holder refunds and holds both sides. The trace shows `UNSAFE CLAIM` and `LEAK`, and the outcome line says the ETH holder took both.
+- `claim-after-deadline-leak`: the rule is ignored. The claim lands after `T1`, is rejected, and `b` is exposed. The HYPE holder refunds and holds both sides. The trace shows `UNSAFE CLAIM` and `LEAK`, and the outcome line says the HYPE holder took both.
 
 Run `npm run example:unsafe-claim`.
 
@@ -65,7 +65,7 @@ What counts as a leak in the simulator: a rejected claim with `DEADLINE_PASSED`,
 
 ## Who needs gas to claim
 
-In `xmr-to-eth` the user is the XMR holder and claims the ETH. If the receiving address is fresh with a zero balance, the user cannot pay for the claim. There are two ways out, and one of them is unsafe.
+In `xmr-to-hype` the user is the XMR holder and claims the HYPE. If the receiving address is fresh with a zero balance, the user cannot pay for the claim. There are two ways out, and one of them is unsafe.
 
 ### Gas drip (safe)
 
@@ -88,4 +88,4 @@ Run `npm run example:gas-drip`.
 - No transaction is built or sent. Every figure is arithmetic on numbers the caller supplies.
 - Mempool visibility, private submission paths and reorgs are not modelled. The model only says that a failed claim exposes `b`.
 - The gas drip links the receiving address to the swap for the operator, who is a party to the swap anyway. Privacy of the receiving address beyond that is out of scope.
-- `eth-to-xmr` has no gas drip question, because the user holds ETH and the operator, as XMR holder, is the one claiming.
+- `hype-to-xmr` has no gas drip question, because the user holds HYPE and the operator, as XMR holder, is the one claiming.

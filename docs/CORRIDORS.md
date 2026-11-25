@@ -4,21 +4,20 @@
 
 ## In short
 
-A corridor is one ETH<>XMR pair read against one chain. The model has three, in priority order:
+A corridor is one HYPE<>XMR pair read against one chain. The model has two, in priority order:
 
 | Order | Corridor | Profile | Directions |
 | --- | --- | --- | --- |
-| 1 | Robinhood Chain, ETH<>XMR | `layer-2-rollup` | `eth-to-xmr`, `xmr-to-eth` |
-| 2 | Base, ETH<>XMR | `layer-2-rollup` | `eth-to-xmr`, `xmr-to-eth` |
-| 3 | Ethereum mainnet, ETH<>XMR | `ethereum-l1` | `eth-to-xmr`, `xmr-to-eth` |
+| 1 | Elysium, HYPE<>XMR | `elysium-l2` | `hype-to-xmr`, `xmr-to-hype` |
+| 2 | HyperEVM, HYPE<>XMR | `hyperevm-l1` | `hype-to-xmr`, `xmr-to-hype` |
 
 The data is in `src/corridors.ts`. Run `npm run example:corridors`.
 
 ## Direct only
 
-A corridor is direct. The swap is held on that one chain and never routes through another chain. There is no bridging step between corridors, so a corridor needs exactly one chain profile and its windows are not a sum over two chains. A user who holds ETH on one chain and wants XMR uses that chain's corridor.
+A corridor is direct. The swap is held on that one chain and never routes through another chain. There is no bridging step between corridors, so a corridor needs exactly one chain profile and its windows are not a sum over two chains. A user who holds HYPE on one chain and wants XMR uses that chain's corridor.
 
-The state machine, the roles and the safety rules are the same in every corridor. The ETH holder locks first, the XMR holder second, and a claim is never broadcast inside the safety margin before `T1`. Only the chain side parameters change.
+The state machine, the roles and the safety rules are the same in every corridor. The HYPE holder locks first, the XMR holder second, and a claim is never broadcast inside the safety margin before `T1`. Only the chain side parameters change.
 
 ## What changes between corridors
 
@@ -32,7 +31,7 @@ The Monero side does not change between corridors.
 
 ## Profile assignment is an assumption
 
-The corridor to profile mapping only selects a set of placeholder numbers. It says nothing measured about Robinhood Chain, Base or Ethereum. The first two use the layer 2 profile because the model needs a case where a data posting component counts against the gas limit. Replace the mapping with measured values per chain before reading anything into the output. Measurement is open research, see the profile note in [PARAMETERS.md](PARAMETERS.md).
+The corridor to profile mapping only selects a set of placeholder numbers. It says nothing measured about Elysium or HyperEVM. Elysium uses the layer 2 profile because the model needs a case where a data posting component counts against the gas limit. Replace the mapping with measured values per chain before reading anything into the output. Measurement is open research, see the profile note in [PARAMETERS.md](PARAMETERS.md).
 
 ## Use
 

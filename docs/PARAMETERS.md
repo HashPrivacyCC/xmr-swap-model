@@ -2,19 +2,19 @@
 
 The spec gives `T0` and `T1` as symbols and the confirmation count as "to be specified". Every number in this repository is a placeholder. The real values are open research, tracked in [protocol-spec issue #5](https://github.com/MurkPrivacy/protocol-spec/issues/5).
 
-Both deadlines run on swap contract time, which the spec says is Murk Privacy time. The model calls the contract chain's block time `ethSideBlockTimeSec` and defaults it to 12 s as a stand-in.
+Both deadlines run on swap contract time, which the spec says is Murk Privacy time. The model calls the contract chain's block time `hypeSideBlockTimeSec` and defaults it to 12 s as a stand-in.
 
 ## Inputs
 
 | Name | Default | Meaning |
 | --- | --- | --- |
-| `ethSideBlockTimeSec` | 12 | Block time of the chain running the swap contract |
+| `hypeSideBlockTimeSec` | 12 | Block time of the chain running the swap contract |
 | `moneroBlockTimeSec` | 120 | Target Monero block time |
 | `moneroLockBlocks` | 10 | Blocks before a Monero output is spendable |
-| `requiredConfirmations` | 10 | Confirmations before the ETH holder signals ready |
+| `requiredConfirmations` | 10 | Confirmations before the HYPE holder signals ready |
 | `moneroBlockVarianceFactor` | 2 | Multiplier for Monero block times being random |
-| `counterpartyLockAllowanceSec` | 3600 | Time for the XMR holder to see the ETH lock and broadcast the XMR lock |
-| `ethHolderOnlineMarginSec` | 14400 | Slack for an offline ETH holder before T0 |
+| `counterpartyLockAllowanceSec` | 3600 | Time for the XMR holder to see the HYPE lock and broadcast the XMR lock |
+| `hypeHolderOnlineMarginSec` | 14400 | Slack for an offline HYPE holder before T0 |
 | `xmrHolderOnlineMarginSec` | 21600 | Slack for an offline XMR holder before T1 |
 | `claimInclusionBlocks` | 20 | Contract blocks allowed for the claim to be included |
 
@@ -22,8 +22,8 @@ Both deadlines run on swap contract time, which the spec says is Murk Privacy ti
 
 ```
 confirmationWait = requiredConfirmations * moneroBlockTimeSec * moneroBlockVarianceFactor
-T0 = ceil_to_block(counterpartyLockAllowance + confirmationWait + ethHolderOnlineMargin)
-claimWindow = ceil_to_block(xmrHolderOnlineMargin + claimInclusionBlocks * ethSideBlockTimeSec)
+T0 = ceil_to_block(counterpartyLockAllowance + confirmationWait + hypeHolderOnlineMargin)
+claimWindow = ceil_to_block(xmrHolderOnlineMargin + claimInclusionBlocks * hypeSideBlockTimeSec)
 T1 = T0 + claimWindow
 ```
 
@@ -37,7 +37,7 @@ With the defaults: confirmation wait 2400 s, T0 20400 s (5.67 h), claim window 2
 | --- | --- | --- |
 | `positive` | T0 and T1 are positive and finite | Basic sanity |
 | `ordering` | T1 > T0 | Without a window between them, Ready could never be claimed before it can be refunded |
-| `t0-covers-confirmations` | T0 >= lock allowance + confirmation wait | The ETH holder must be able to signal ready on a valid lock before T0 |
+| `t0-covers-confirmations` | T0 >= lock allowance + confirmation wait | The HYPE holder must be able to signal ready on a valid lock before T0 |
 | `confirmations-cover-unlock` | requiredConfirmations >= moneroLockBlocks | A Monero output is not spendable before the lock blocks pass, so a sweep after ready could fail |
 | `t1-covers-unlock` | T1 >= moneroLockBlocks * moneroBlockTimeSec * variance | A refund should not be reachable before the Monero lock can be spent |
 | `claim-window` | T1 - T0 >= xmrHolderOnlineMargin + inclusion time | The XMR holder needs time to notice ready and get a claim included |
@@ -48,11 +48,11 @@ With the defaults: confirmation wait 2400 s, T0 20400 s (5.67 h), claim window 2
 `recommendWindows` builds on the same idea and adds three things the plain calculator leaves out. Every default is an illustrative placeholder.
 
 - Monero confirmations times block time, scaled by a variance factor, as before.
-- Event detection latency. A watcher that polls event logs sees an event up to one poll late, and slow log reads can make a poll take about 30 s. One worst case poll is added each time a party has to notice something before acting: two before ready (the XMR holder sees the ETH lock, the ETH holder sees the last confirmation) and one in the claim window (the XMR holder sees ready).
+- Event detection latency. A watcher that polls event logs sees an event up to one poll late, and slow log reads can make a poll take about 30 s. One worst case poll is added each time a party has to notice something before acting: two before ready (the XMR holder sees the HYPE lock, the HYPE holder sees the last confirmation) and one in the claim window (the XMR holder sees ready).
 - Clock skew allowance. Added to `T0` and to the claim window.
 
 ```
-T0 = ceil_to_block(lockAllowance + confirmationWait + 2 * poll + skew + ethHolderOnlineMargin)
+T0 = ceil_to_block(lockAllowance + confirmationWait + 2 * poll + skew + hypeHolderOnlineMargin)
 claimWindow = ceil_to_block(xmrHolderOnlineMargin + poll + skew + claimSafetyMargin)
 T1 = T0 + claimWindow
 ```
@@ -61,7 +61,7 @@ The result lists every component, a `claimSafetyMarginSec` and a `latestSafeClai
 
 ## Chain profiles
 
-Profiles are plain data in `src/profiles.ts`: `ethereum-l1` and `layer-2-rollup`. Each has a block time, claim inclusion blocks, a worst case event poll, whether a data posting fee counts against the gas limit, and an illustrative range for that fee in gas units. The values are labelled illustrative in the profile itself. Nothing here is measured from a network.
+Profiles are plain data in `src/profiles.ts`: `hyperevm-l1` and `elysium-l2`. Each has a block time, claim inclusion blocks, a worst case event poll, whether a data posting fee counts against the gas limit, and an illustrative range for that fee in gas units. The values are labelled illustrative in the profile itself. Nothing here is measured from a network.
 
 ## Layer 2 gas limits
 

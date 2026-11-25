@@ -6,8 +6,8 @@ Everything is exported from `src/index.ts` (`dist/src/index.js` after `npm run b
 
 ## Conventions
 
-- Times are seconds. `T0` and `T1` are offsets from the ETH lock, and `transition` takes an explicit `now` instead of reading a clock.
-- Wei and piconero amounts are `bigint`. Gas units and seconds are `number`.
+- Times are seconds. `T0` and `T1` are offsets from the HYPE lock, and `transition` takes an explicit `now` instead of reading a clock.
+- Wei and piconero amounts are `bigint`. Wei is the smallest unit of HYPE, which has 18 decimals on Elysium and HyperEVM. Gas units and seconds are `number`.
 - Invalid arguments throw a `RangeError` that names the argument. A rejected swap event is not an exception: `transition` returns `{ ok: false, error }` with a `TransitionErrorCode`.
 - Results are plain objects and are never mutated. `transition` returns a new state.
 
@@ -53,7 +53,7 @@ See [CLAIM-SAFETY.md](CLAIM-SAFETY.md).
 | Export | Module | Purpose |
 | --- | --- | --- |
 | `CHAIN_PROFILES`, `getChainProfile(id)` | `profiles.ts` | Chain profiles as plain data |
-| `CORRIDORS`, `corridorList()`, `getCorridor(id)` | `corridors.ts` | The three direct corridors in priority order |
+| `CORRIDORS`, `corridorList()`, `getCorridor(id)` | `corridors.ts` | The two direct corridors in priority order |
 | `isCorridorId(value)`, `parseCorridorId(value)` | `corridors.ts` | Narrow a runtime string to a corridor id |
 | `corridorProfile(id)`, `corridorWindows(id, overrides?)`, `corridorGasLimit(id, ...)` | `corridors.ts` | Profile, windows and claim gas limit for one corridor |
 

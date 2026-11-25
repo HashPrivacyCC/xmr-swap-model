@@ -8,7 +8,7 @@ No. It is a research model. It simulates the swap state machine, the two deadlin
 
 ## Why are there two deadlines?
 
-`T0` is the last moment the ETH holder can signal ready. Until it does, the swap stays in `Funded` and the ETH holder can refund at any time. `T1` closes the claim window: after a ready signal the XMR holder must claim before `T1`, and from `T1` on the ETH holder can refund. Both are set when the ETH is locked. See [PARAMETERS.md](PARAMETERS.md).
+`T0` is the last moment the HYPE holder can signal ready. Until it does, the swap stays in `Funded` and the HYPE holder can refund at any time. `T1` closes the claim window: after a ready signal the XMR holder must claim before `T1`, and from `T1` on the HYPE holder can refund. Both are set when the HYPE is locked. See [PARAMETERS.md](PARAMETERS.md).
 
 ## Where do the default numbers come from?
 
@@ -16,19 +16,19 @@ They are placeholders chosen to be plausible. None of them is a recommendation. 
 
 ## Why is a claim late in the window unsafe?
 
-A claim publishes the secret `b` on the contract chain. A claim broadcast too close to `T1` can miss the deadline and fail, yet still have published `b`. The ETH holder could then refund the ETH and sweep the XMR. The simulator flags claims inside the safety margin as unsafe. See [CLAIM-SAFETY.md](CLAIM-SAFETY.md).
+A claim publishes the secret `b` on the contract chain. A claim broadcast too close to `T1` can miss the deadline and fail, yet still have published `b`. The HYPE holder could then refund the HYPE and sweep the XMR. The simulator flags claims inside the safety margin as unsafe. See [CLAIM-SAFETY.md](CLAIM-SAFETY.md).
 
 ## Can a swap start on one network and finish on another?
 
-No. Each corridor keeps the whole swap on one network: Robinhood Chain, Base or Ethereum. There is no bridging step. See [CORRIDORS.md](CORRIDORS.md) and [MIP-5](https://github.com/MurkPrivacy/mips/blob/main/mips/mip-0005.md).
+No. Each corridor keeps the whole swap on one network: Elysium or HyperEVM. There is no bridging step. See [CORRIDORS.md](CORRIDORS.md) and [MIP-5](https://github.com/MurkPrivacy/mips/blob/main/mips/mip-0005.md).
 
 ## Why does the layer 2 profile matter?
 
-On a layer 2 the claim can need more gas than expected because of data posting costs, and block times differ from Ethereum. The model keeps a separate profile so the claim window is sized for the network it runs on.
+On a layer 2 the claim can need more gas than expected because of data posting costs, and block times differ from the layer it settles to, as Elysium differs from HyperEVM. The model keeps a separate profile so the claim window is sized for the network it runs on.
 
 ## Why does the XMR holder need gas drip at all?
 
-The XMR holder receives ETH at a fresh address with a zero balance, and a claim costs gas. Without a drip the user cannot send the claim. The drip only sends gas money. The user still holds `b` and submits the claim, so the operator learns nothing early. The amount is the claim gas limit times the max fee per gas, scaled by a fee buffer and rounded up. See `recommendedDripWei` in [API.md](API.md).
+The XMR holder receives HYPE at a fresh address with a zero balance, and a claim costs gas. Without a drip the user cannot send the claim. The drip only sends gas money. The user still holds `b` and submits the claim, so the operator learns nothing early. The amount is the claim gas limit times the max fee per gas, scaled by a fee buffer and rounded up. See `recommendedDripWei` in [API.md](API.md).
 
 ## Can the counterparty submit the claim for the user?
 
