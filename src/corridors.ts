@@ -8,8 +8,8 @@ import { DIRECTIONS } from "./directions.js";
 import type { Direction } from "./types.js";
 
 /**
- * Corridors are the ETH and XMR pairs the model is read against, in priority
- * order: Robinhood Chain first, Base second, Ethereum mainnet third.
+ * Corridors are the HYPE and XMR pairs the model is read against, in priority
+ * order: Elysium first, HyperEVM second. Elysium settles to HyperEVM.
  *
  * A corridor is direct. Its swap is held on that one chain and never routes
  * through another chain, so there is no bridging step and no second chain
@@ -19,15 +19,15 @@ import type { Direction } from "./types.js";
  * a set of illustrative parameters. It is not a measurement of the chain.
  * Replace it with measured values before drawing any conclusion.
  */
-export type CorridorId = "robinhood-chain" | "base" | "ethereum";
+export type CorridorId = "elysium" | "hyperevm";
 
 export interface Corridor {
   readonly id: CorridorId;
   /** Priority order, 1 is first. */
-  readonly order: 1 | 2 | 3;
+  readonly order: 1 | 2;
   readonly label: string;
-  /** The traded pair, always ETH against XMR. */
-  readonly pair: "ETH<>XMR";
+  /** The traded pair, always HYPE against XMR. */
+  readonly pair: "HYPE<>XMR";
   /** The one chain profile used for this corridor. */
   readonly profile: ChainProfileId;
   readonly directions: readonly Direction[];
@@ -37,35 +37,25 @@ export interface Corridor {
 }
 
 export const CORRIDORS: Readonly<Record<CorridorId, Corridor>> = {
-  "robinhood-chain": {
-    id: "robinhood-chain",
+  elysium: {
+    id: "elysium",
     order: 1,
-    label: "Robinhood Chain, ETH<>XMR",
-    pair: "ETH<>XMR",
-    profile: "layer-2-rollup",
+    label: "Elysium, HYPE<>XMR",
+    pair: "HYPE<>XMR",
+    profile: "elysium-l2",
     directions: DIRECTIONS,
     routing: "direct",
-    note: "First corridor. Modelled with the layer 2 profile, so the gas limit must cover a data posting component. Illustrative, not measured.",
+    note: "First corridor. Modelled with the Elysium L2 profile, so the gas limit must cover a data posting component. Illustrative, not measured.",
   },
-  base: {
-    id: "base",
+  hyperevm: {
+    id: "hyperevm",
     order: 2,
-    label: "Base, ETH<>XMR",
-    pair: "ETH<>XMR",
-    profile: "layer-2-rollup",
+    label: "HyperEVM, HYPE<>XMR",
+    pair: "HYPE<>XMR",
+    profile: "hyperevm-l1",
     directions: DIRECTIONS,
     routing: "direct",
-    note: "Second corridor. Modelled with the layer 2 profile. Illustrative, not measured.",
-  },
-  ethereum: {
-    id: "ethereum",
-    order: 3,
-    label: "Ethereum mainnet, ETH<>XMR",
-    pair: "ETH<>XMR",
-    profile: "ethereum-l1",
-    directions: DIRECTIONS,
-    routing: "direct",
-    note: "Third corridor. Modelled with the Ethereum profile, where no separate data fee counts against the gas limit. Illustrative, not measured.",
+    note: "Second corridor. Modelled with the HyperEVM profile, where no separate data fee counts against the gas limit. Illustrative, not measured.",
   },
 };
 
@@ -74,7 +64,7 @@ export function corridorList(): Corridor[] {
   return Object.values(CORRIDORS).sort((a, b) => a.order - b.order);
 }
 
-const CORRIDOR_IDS: readonly CorridorId[] = ["robinhood-chain", "base", "ethereum"];
+const CORRIDOR_IDS: readonly CorridorId[] = ["elysium", "hyperevm"];
 
 /** True when a runtime value names a known corridor. */
 export function isCorridorId(value: unknown): value is CorridorId {

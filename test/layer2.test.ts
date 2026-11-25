@@ -6,10 +6,10 @@ import {
 
 describe("profiles", () => {
   it("are plain data and labelled illustrative", () => {
-    expect(Object.keys(CHAIN_PROFILES)).toEqual(["ethereum-l1", "layer-2-rollup"]);
+    expect(Object.keys(CHAIN_PROFILES)).toEqual(["hyperevm-l1", "elysium-l2"]);
     for (const p of Object.values(CHAIN_PROFILES)) expect(p.note).toContain("Illustrative");
-    expect(getChainProfile("ethereum-l1").dataFeeCountsAgainstGasLimit).toBe(false);
-    expect(getChainProfile("layer-2-rollup").dataFeeCountsAgainstGasLimit).toBe(true);
+    expect(getChainProfile("hyperevm-l1").dataFeeCountsAgainstGasLimit).toBe(false);
+    expect(getChainProfile("elysium-l2").dataFeeCountsAgainstGasLimit).toBe(true);
   });
 });
 
@@ -28,10 +28,10 @@ describe("recommendGasLimit", () => {
     expect(() => recommendGasLimit({ executionGas: Number.NaN, dataPostingGas: 0, safetyMultiplier: 1 })).toThrow(RangeError);
   });
   it("ignores the data component on a profile that does not charge it in gas", () => {
-    const l1 = recommendForProfile(CHAIN_PROFILES["ethereum-l1"], 100_000, 1.2, 999_999);
+    const l1 = recommendForProfile(CHAIN_PROFILES["hyperevm-l1"], 100_000, 1.2, 999_999);
     expect(l1.input.dataPostingGas).toBe(0);
-    const l2 = recommendForProfile(CHAIN_PROFILES["layer-2-rollup"], 100_000, 1.2);
-    expect(l2.input.dataPostingGas).toBe(CHAIN_PROFILES["layer-2-rollup"].dataPostingGasHigh);
+    const l2 = recommendForProfile(CHAIN_PROFILES["elysium-l2"], 100_000, 1.2);
+    expect(l2.input.dataPostingGas).toBe(CHAIN_PROFILES["elysium-l2"].dataPostingGasHigh);
     expect(l2.recommendedGasLimit).toBeGreaterThan(l1.recommendedGasLimit);
   });
 });
@@ -61,8 +61,8 @@ describe("fixed limits", () => {
 });
 
 describe("recommendWindows", () => {
-  const l1 = CHAIN_PROFILES["ethereum-l1"];
-  const l2 = CHAIN_PROFILES["layer-2-rollup"];
+  const l1 = CHAIN_PROFILES["hyperevm-l1"];
+  const l2 = CHAIN_PROFILES["elysium-l2"];
 
   it("T0 and T1 are whole blocks and the components add up", () => {
     const w = recommendWindows({ profile: l1 });

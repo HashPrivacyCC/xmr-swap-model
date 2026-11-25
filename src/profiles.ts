@@ -3,7 +3,7 @@
  * the model, not a measurement of any network. Replace them with real research
  * values before drawing any conclusion.
  */
-export type ChainProfileId = "ethereum-l1" | "layer-2-rollup";
+export type ChainProfileId = "hyperevm-l1" | "elysium-l2";
 
 export interface ChainProfile {
   readonly id: ChainProfileId;
@@ -26,9 +26,9 @@ export interface ChainProfile {
 }
 
 export const CHAIN_PROFILES: Readonly<Record<ChainProfileId, ChainProfile>> = {
-  "ethereum-l1": {
-    id: "ethereum-l1",
-    label: "Ethereum, no separate data fee",
+  "hyperevm-l1": {
+    id: "hyperevm-l1",
+    label: "HyperEVM, no separate data fee",
     blockTimeSec: 12,
     claimInclusionBlocks: 20,
     eventPollSec: 30,
@@ -37,9 +37,9 @@ export const CHAIN_PROFILES: Readonly<Record<ChainProfileId, ChainProfile>> = {
     dataPostingGasHigh: 0,
     note: "Illustrative defaults. Calldata cost is part of execution gas, so a gas limit sized for the call is enough.",
   },
-  "layer-2-rollup": {
-    id: "layer-2-rollup",
-    label: "Layer 2 rollup with a data posting fee",
+  "elysium-l2": {
+    id: "elysium-l2",
+    label: "Elysium, an L2 with a data posting fee",
     blockTimeSec: 2,
     claimInclusionBlocks: 30,
     eventPollSec: 30,

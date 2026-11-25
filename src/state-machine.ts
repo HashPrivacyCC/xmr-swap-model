@@ -14,7 +14,7 @@ export function createSwap(terms: SwapTerms): SwapState {
   if (!Number.isFinite(t0) || t0 <= 0) throw new RangeError("t0DurationSec must be a positive number");
   if (!Number.isFinite(t1) || t1 <= t0) throw new RangeError("t1DurationSec must be greater than t0DurationSec");
   if (!Number.isInteger(conf) || conf < 1) throw new RangeError("requiredConfirmations must be a positive integer");
-  if (terms.ethAmountWei <= 0n) throw new RangeError("ethAmountWei must be positive");
+  if (terms.hypeAmountWei <= 0n) throw new RangeError("hypeAmountWei must be positive");
   if (terms.xmrAmountPiconero <= 0n) throw new RangeError("xmrAmountPiconero must be positive");
   const margin = terms.claimSafetyMarginSec;
   if (margin !== undefined) {
@@ -76,10 +76,10 @@ export function transition(state: SwapState, event: SwapEvent, now: number): Tra
       return at({ phase: "Aborted", closedAt: now });
     }
 
-    case "LockEth": {
+    case "LockHype": {
       const bad = needPhase("None");
       if (bad) return bad;
-      if (event.by !== "ethHolder") return fail(state, event, "WRONG_ACTOR", "only the ETH holder locks ETH");
+      if (event.by !== "hypeHolder") return fail(state, event, "WRONG_ACTOR", "only the HYPE holder locks HYPE");
       return at({
         phase: "Funded",
         fundedAt: now,
@@ -123,7 +123,7 @@ export function transition(state: SwapState, event: SwapEvent, now: number): Tra
     case "SignalReady": {
       const bad = needPhase("Funded");
       if (bad) return bad;
-      if (event.by !== "ethHolder") return fail(state, event, "WRONG_ACTOR", "only the ETH holder signals ready");
+      if (event.by !== "hypeHolder") return fail(state, event, "WRONG_ACTOR", "only the HYPE holder signals ready");
       if (now >= (state.t0At ?? 0)) {
         return fail(state, event, "DEADLINE_PASSED", `T0 (${state.t0At}) has passed, only a refund is possible`);
       }
@@ -143,7 +143,7 @@ export function transition(state: SwapState, event: SwapEvent, now: number): Tra
     case "Refund": {
       const bad = needPhase("Funded", "Ready");
       if (bad) return bad;
-      if (event.by !== "ethHolder") return fail(state, event, "WRONG_ACTOR", "only the ETH holder refunds");
+      if (event.by !== "hypeHolder") return fail(state, event, "WRONG_ACTOR", "only the HYPE holder refunds");
       if (state.phase === "Ready" && now < (state.t1At ?? 0)) {
         return fail(state, event, "DEADLINE_NOT_REACHED", `T1 (${state.t1At}) has not been reached`);
       }
@@ -153,11 +153,11 @@ export function transition(state: SwapState, event: SwapEvent, now: number): Tra
     case "SweepXmr": {
       const bad = needPhase("Claimed");
       if (bad) return bad;
-      if (event.by !== "ethHolder") return fail(state, event, "WRONG_ACTOR", "only the ETH holder sweeps after a claim");
+      if (event.by !== "hypeHolder") return fail(state, event, "WRONG_ACTOR", "only the HYPE holder sweeps after a claim");
       if (!state.revealedB) return fail(state, event, "SECRET_NOT_REVEALED", "b is not public");
       if (state.xmr === "NotLocked") return fail(state, event, "INVALID_XMR_STATE", "no XMR was locked, nothing to sweep");
       if (!spendable(state)) return fail(state, event, "XMR_NOT_SPENDABLE", "the XMR lock does not have enough confirmations yet");
-      return at({ xmr: "SweptByEthHolder" });
+      return at({ xmr: "SweptByHypeHolder" });
     }
 
     case "RecoverXmr": {
@@ -175,15 +175,15 @@ export function transition(state: SwapState, event: SwapEvent, now: number): Tra
 /** Event types that would be accepted right now, for either role or the Monero observer. */
 export function availableActions(state: SwapState, now: number): SwapEventType[] {
   const candidates: SwapEvent[] = [
-    { type: "Abort", by: "ethHolder" },
-    { type: "LockEth", by: "ethHolder" },
+    { type: "Abort", by: "hypeHolder" },
+    { type: "LockHype", by: "hypeHolder" },
     { type: "LockXmr", by: "xmrHolder" },
     { type: "ObserveXmrConfirmations", confirmations: state.xmrConfirmations + 1 },
     { type: "XmrLockLost" },
-    { type: "SignalReady", by: "ethHolder" },
+    { type: "SignalReady", by: "hypeHolder" },
     { type: "Claim", by: "xmrHolder" },
-    { type: "Refund", by: "ethHolder" },
-    { type: "SweepXmr", by: "ethHolder" },
+    { type: "Refund", by: "hypeHolder" },
+    { type: "SweepXmr", by: "hypeHolder" },
     { type: "RecoverXmr", by: "xmrHolder" },
   ];
   return candidates.filter((e) => transition(state, e, now).ok).map((e) => e.type);

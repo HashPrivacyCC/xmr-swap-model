@@ -1,3 +1,3 @@
 import { printDirection } from "./direction.js";
 
-printDirection("xmr-to-eth");
+printDirection("xmr-to-hype");

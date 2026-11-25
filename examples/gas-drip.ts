@@ -7,7 +7,7 @@ import type { ClaimRoute } from "../src/index.js";
 console.log("Gas drip for a claim into a fresh address. Research model. Every number is illustrative.");
 console.log();
 
-const profile = CHAIN_PROFILES["layer-2-rollup"];
+const profile = CHAIN_PROFILES["elysium-l2"];
 const executionGas = 100_000;
 const maxFeePerGasWei = 1_000_000n;
 const rec = recommendForProfile(profile, executionGas, 1.3);

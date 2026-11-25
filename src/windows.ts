@@ -22,7 +22,7 @@ export interface WindowInputs {
   readonly moneroLockBlocks: number;
   /** Time for the XMR holder to check the terms and broadcast the lock, before detection and skew. */
   readonly counterpartyLockAllowanceSec: number;
-  readonly ethHolderOnlineMarginSec: number;
+  readonly hypeHolderOnlineMarginSec: number;
   readonly xmrHolderOnlineMarginSec: number;
   /** Worst case seconds for one poll of event logs. */
   readonly detectionPollSec: number;
@@ -40,7 +40,7 @@ export function defaultWindowInputs(profile: ChainProfile): WindowInputs {
     requiredConfirmations: 10,
     moneroLockBlocks: 10,
     counterpartyLockAllowanceSec: 3600,
-    ethHolderOnlineMarginSec: 4 * 3600,
+    hypeHolderOnlineMarginSec: 4 * 3600,
     xmrHolderOnlineMarginSec: 6 * 3600,
     detectionPollSec: profile.eventPollSec,
     clockSkewSec: 30,
@@ -60,7 +60,7 @@ export interface WindowRecommendation {
   readonly t1Sec: number;
   readonly claimWindowSec: number;
   readonly claimSafetyMarginSec: number;
-  /** Latest offset from the ETH lock for a safe claim. */
+  /** Latest offset from the HYPE lock for a safe claim. */
   readonly latestSafeClaimSec: number;
   readonly t0Components: readonly WindowComponent[];
   readonly claimWindowComponents: readonly WindowComponent[];
@@ -75,7 +75,7 @@ export function recommendWindows(partial: Partial<WindowInputs> & Pick<WindowInp
   for (const k of positive) {
     if (!Number.isFinite(i[k]) || i[k] <= 0) throw new RangeError(`${k} must be a positive number`);
   }
-  for (const k of ["counterpartyLockAllowanceSec", "ethHolderOnlineMarginSec", "xmrHolderOnlineMarginSec", "detectionPollSec", "clockSkewSec"] as const) {
+  for (const k of ["counterpartyLockAllowanceSec", "hypeHolderOnlineMarginSec", "xmrHolderOnlineMarginSec", "detectionPollSec", "clockSkewSec"] as const) {
     if (!Number.isFinite(i[k]) || i[k] < 0) throw new RangeError(`${k} must be a non-negative number`);
   }
   if (!Number.isFinite(i.congestionFactor) || i.congestionFactor < 1) throw new RangeError("congestionFactor must be at least 1");
@@ -90,14 +90,14 @@ export function recommendWindows(partial: Partial<WindowInputs> & Pick<WindowInp
     clockSkewSec: i.clockSkewSec,
   });
 
-  // Before ready the ETH holder's lock must be seen by the XMR holder (one poll),
-  // and the final Monero confirmation must be seen by the ETH holder (one poll).
+  // Before ready the HYPE holder's lock must be seen by the XMR holder (one poll),
+  // and the final Monero confirmation must be seen by the HYPE holder (one poll).
   const t0Components: WindowComponent[] = [
     { name: "counterpartyLockAllowance", seconds: i.counterpartyLockAllowanceSec, explanation: "Time for the XMR holder to check the terms and broadcast the XMR lock." },
     { name: "confirmationWait", seconds: confirmWait, explanation: `${i.requiredConfirmations} Monero confirmations at ${i.moneroBlockTimeSec} s per block, scaled by ${i.moneroBlockVarianceFactor} for variance.` },
-    { name: "detectionLatency", seconds: 2 * i.detectionPollSec, explanation: `Two worst case polls of ${i.detectionPollSec} s: one to see the ETH lock, one to see the last confirmation.` },
+    { name: "detectionLatency", seconds: 2 * i.detectionPollSec, explanation: `Two worst case polls of ${i.detectionPollSec} s: one to see the HYPE lock, one to see the last confirmation.` },
     { name: "clockSkew", seconds: i.clockSkewSec, explanation: "Allowance for a party's clock differing from contract time." },
-    { name: "ethHolderOnlineMargin", seconds: i.ethHolderOnlineMarginSec, explanation: "Slack so a briefly offline ETH holder can still signal ready before T0." },
+    { name: "hypeHolderOnlineMargin", seconds: i.hypeHolderOnlineMarginSec, explanation: "Slack so a briefly offline HYPE holder can still signal ready before T0." },
   ];
   const t0Sec = roundUp(t0Components.reduce((a, c) => a + c.seconds, 0), blockSec);
 
@@ -112,13 +112,13 @@ export function recommendWindows(partial: Partial<WindowInputs> & Pick<WindowInp
   const t1Sec = t0Sec + claimWindowSec;
 
   const report = validateTimelocks(t0Sec, t1Sec, {
-    ethSideBlockTimeSec: blockSec,
+    hypeSideBlockTimeSec: blockSec,
     moneroBlockTimeSec: i.moneroBlockTimeSec,
     moneroLockBlocks: i.moneroLockBlocks,
     requiredConfirmations: i.requiredConfirmations,
     moneroBlockVarianceFactor: i.moneroBlockVarianceFactor,
     counterpartyLockAllowanceSec: i.counterpartyLockAllowanceSec,
-    ethHolderOnlineMarginSec: i.ethHolderOnlineMarginSec,
+    hypeHolderOnlineMarginSec: i.hypeHolderOnlineMarginSec,
     xmrHolderOnlineMarginSec: i.xmrHolderOnlineMarginSec,
     claimInclusionBlocks: i.profile.claimInclusionBlocks,
   });

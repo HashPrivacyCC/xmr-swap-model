@@ -20,7 +20,7 @@ describe("computeTimelocks", () => {
     expect(p.t1Blocks).toBe(p.t1Sec / 12);
   });
   it("T1 is later than T0 and both are block aligned", () => {
-    const p = computeTimelocks({ ethSideBlockTimeSec: 7 });
+    const p = computeTimelocks({ hypeSideBlockTimeSec: 7 });
     expect(p.t1Sec).toBeGreaterThan(p.t0Sec);
     expect(p.t0Sec % 7).toBe(0);
     expect(p.t1Sec % 7).toBe(0);
@@ -33,12 +33,12 @@ describe("computeTimelocks", () => {
   it("explains every component", () => {
     const p = computeTimelocks();
     expect(p.components.map((c) => c.name)).toEqual([
-      "counterpartyLockAllowance", "confirmationWait", "ethHolderOnlineMargin", "claimWindow",
+      "counterpartyLockAllowance", "confirmationWait", "hypeHolderOnlineMargin", "claimWindow",
     ]);
     for (const c of p.components) expect(c.explanation.length).toBeGreaterThan(10);
   });
   it("accepts a slower Murk Privacy block time", () => {
-    const p = computeTimelocks({ ethSideBlockTimeSec: 2 });
+    const p = computeTimelocks({ hypeSideBlockTimeSec: 2 });
     expect(p.t0Blocks).toBe(p.t0Sec / 2);
   });
 });
@@ -48,7 +48,7 @@ describe("resolveConfig", () => {
     expect(resolveConfig()).toEqual(DEFAULT_TIMELOCK_CONFIG);
   });
   it.each([
-    { ethSideBlockTimeSec: 0 },
+    { hypeSideBlockTimeSec: 0 },
     { moneroBlockTimeSec: -1 },
     { requiredConfirmations: 2.5 },
     { moneroLockBlocks: Number.NaN },
@@ -94,7 +94,7 @@ describe("validateTimelocks", () => {
   it("flags a T1 that is earlier than the expected unlock time", () => {
     const r = validateTimelocks(600, 1200, {
       counterpartyLockAllowanceSec: 0, requiredConfirmations: 1, moneroLockBlocks: 10,
-      ethHolderOnlineMarginSec: 0, xmrHolderOnlineMarginSec: 0,
+      hypeHolderOnlineMarginSec: 0, xmrHolderOnlineMarginSec: 0,
     });
     expect(failing(r)).toContain("t1-covers-unlock");
   });

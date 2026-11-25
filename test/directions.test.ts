@@ -6,23 +6,23 @@ import {
 import type { Direction } from "../src/index.js";
 
 describe("directions", () => {
-  it("the ETH holder locks first and the XMR holder second in both directions", () => {
+  it("the HYPE holder locks first and the XMR holder second in both directions", () => {
     for (const d of DIRECTIONS) {
       const i = directionInfo(d);
-      expect(i.locksFirst).toBe("ethHolder");
+      expect(i.locksFirst).toBe("hypeHolder");
       expect(i.locksSecond).toBe("xmrHolder");
     }
   });
-  it("eth-to-xmr: user holds ETH, operator holds XMR", () => {
-    const i = directionInfo("eth-to-xmr");
-    expect([i.userHolds, i.operatorHolds, i.user, i.operator]).toEqual(["ETH", "XMR", "ethHolder", "xmrHolder"]);
-    expect(partyOf("eth-to-xmr", "ethHolder")).toBe("user");
+  it("hype-to-xmr: user holds HYPE, operator holds XMR", () => {
+    const i = directionInfo("hype-to-xmr");
+    expect([i.userHolds, i.operatorHolds, i.user, i.operator]).toEqual(["HYPE", "XMR", "hypeHolder", "xmrHolder"]);
+    expect(partyOf("hype-to-xmr", "hypeHolder")).toBe("user");
   });
-  it("xmr-to-eth: user holds XMR, operator holds ETH", () => {
-    const i = directionInfo("xmr-to-eth");
-    expect([i.userHolds, i.operatorHolds, i.user, i.operator]).toEqual(["XMR", "ETH", "xmrHolder", "ethHolder"]);
-    expect(partyOf("xmr-to-eth", "ethHolder")).toBe("operator");
-    expect(partyOf("xmr-to-eth", "xmrHolder")).toBe("user");
+  it("xmr-to-hype: user holds XMR, operator holds HYPE", () => {
+    const i = directionInfo("xmr-to-hype");
+    expect([i.userHolds, i.operatorHolds, i.user, i.operator]).toEqual(["XMR", "HYPE", "xmrHolder", "hypeHolder"]);
+    expect(partyOf("xmr-to-hype", "hypeHolder")).toBe("operator");
+    expect(partyOf("xmr-to-hype", "xmrHolder")).toBe("user");
   });
 });
 
@@ -41,15 +41,15 @@ describe.each(DIRECTIONS)("%s scenarios", (d) => {
     expect(list.every((s) => s.direction === d)).toBe(true);
   });
 
-  it("happy path: XMR holder gets ETH, ETH holder gets XMR", () => {
+  it("happy path: XMR holder gets HYPE, HYPE holder gets XMR", () => {
     const r = get(d, "happy-path");
     expect(r.trace.every((t) => t.ok)).toBe(true);
     expect(r.unsafeClaimSteps).toEqual([]);
     const o = summarizeOutcome(r);
-    expect(o.holdings).toEqual({ ethHolder: { eth: false, xmr: true }, xmrHolder: { eth: true, xmr: false } });
+    expect(o.holdings).toEqual({ hypeHolder: { hype: false, xmr: true }, xmrHolder: { hype: true, xmr: false } });
     const locked = fundsLocked(r);
-    expect(locked.map((l) => l.asset)).toEqual(["ETH", "XMR"]);
-    expect(locked[0]?.party).toBe(d === "eth-to-xmr" ? "user" : "operator");
+    expect(locked.map((l) => l.asset)).toEqual(["HYPE", "XMR"]);
+    expect(locked[0]?.party).toBe(d === "hype-to-xmr" ? "user" : "operator");
     expect(locked[0]?.lockedForSec).toBe(3400);
     expect(locked[1]?.lockedForSec).toBe(3700 - 600);
   });
@@ -57,32 +57,32 @@ describe.each(DIRECTIONS)("%s scenarios", (d) => {
   it("refund: both get their own funds back", () => {
     const r = get(d, "refund");
     expect(r.finalState.phase).toBe("Refunded");
-    expect(summarizeOutcome(r).holdings).toEqual({ ethHolder: { eth: true, xmr: false }, xmrHolder: { eth: false, xmr: true } });
+    expect(summarizeOutcome(r).holdings).toEqual({ hypeHolder: { hype: true, xmr: false }, xmrHolder: { hype: false, xmr: true } });
   });
 
-  it("abandoned lock: only the ETH holder had funds locked, until T0", () => {
+  it("abandoned lock: only the HYPE holder had funds locked, until T0", () => {
     const r = get(d, "grief-abandoned-lock");
     const locked = fundsLocked(r);
     expect(locked).toHaveLength(1);
-    expect(locked[0]?.asset).toBe("ETH");
+    expect(locked[0]?.asset).toBe("HYPE");
     expect(locked[0]?.lockedForSec).toBe(marginTerms.t0DurationSec);
     expect(r.finalState.phase).toBe("Refunded");
   });
 
-  it("free option: the XMR stays locked until the ETH holder chooses to refund", () => {
+  it("free option: the XMR stays locked until the HYPE holder chooses to refund", () => {
     const r = get(d, "grief-free-option");
     expect(r.trace.filter((t) => !t.ok).map((t) => t.error?.code)).toEqual(["INVALID_PHASE"]);
     const xmr = fundsLocked(r).find((l) => l.asset === "XMR");
     expect(xmr?.lockedForSec).toBe(marginTerms.t1DurationSec + 86_700 - 600);
     expect(xmr?.stillLocked).toBe(false);
-    expect(summarizeOutcome(r).ethHolderTookBoth).toBe(false);
+    expect(summarizeOutcome(r).hypeHolderTookBoth).toBe(false);
   });
 
-  it("no claim: ETH locked until T1, then refunded", () => {
+  it("no claim: HYPE locked until T1, then refunded", () => {
     const r = get(d, "grief-no-claim");
     expect(r.trace.filter((t) => !t.ok).map((t) => t.error?.code)).toEqual(["DEADLINE_NOT_REACHED"]);
-    const eth = fundsLocked(r).find((l) => l.asset === "ETH");
-    expect(eth?.lockedForSec).toBe(marginTerms.t1DurationSec + 10);
+    const hype = fundsLocked(r).find((l) => l.asset === "HYPE");
+    expect(hype?.lockedForSec).toBe(marginTerms.t1DurationSec + 10);
   });
 
   it("notes name user and operator explicitly", () => {
@@ -98,7 +98,7 @@ describe("both directions run the same rules", () => {
       directionScenarios(d).map((s) =>
         runScenario(s).trace.map((t) => [t.at, t.event.type, t.ok, t.phaseAfter, t.xmrAfter]),
       );
-    expect(strip("eth-to-xmr")).toEqual(strip("xmr-to-eth"));
+    expect(strip("hype-to-xmr")).toEqual(strip("xmr-to-hype"));
   });
   it("every direction scenario terminates", () => {
     for (const s of directionScenarioList) expect(summarizeOutcome(runScenario(s)).final).toBe(true);
@@ -110,7 +110,7 @@ describe("fundsLocked and summarizeOutcome edge cases", () => {
     const r = runScenario({
       name: "open", description: "", terms: marginTerms,
       steps: [
-        { at: 0, event: { type: "LockEth", by: "ethHolder" } },
+        { at: 0, event: { type: "LockHype", by: "hypeHolder" } },
         { at: 100, event: { type: "LockXmr", by: "xmrHolder" } },
         { at: 500, event: { type: "ObserveXmrConfirmations", confirmations: 3 } },
       ],
@@ -128,38 +128,38 @@ describe("fundsLocked and summarizeOutcome edge cases", () => {
       steps: [{ at: 0, event: { type: "Abort", by: "xmrHolder" } }],
     });
     expect(fundsLocked(r)).toEqual([]);
-    expect(summarizeOutcome(r).holdings?.ethHolder.eth).toBe(true);
+    expect(summarizeOutcome(r).holdings?.hypeHolder.hype).toBe(true);
   });
   it("a claim on a missing XMR lock leaves the XMR holder with both", () => {
     const r = runScenario({
       name: "bad", description: "", terms: marginTerms,
       steps: [
-        { at: 0, event: { type: "LockEth", by: "ethHolder" } },
-        { at: 10, event: { type: "SignalReady", by: "ethHolder" } },
+        { at: 0, event: { type: "LockHype", by: "hypeHolder" } },
+        { at: 10, event: { type: "SignalReady", by: "hypeHolder" } },
         { at: 20, event: { type: "Claim", by: "xmrHolder" } },
       ],
     });
-    expect(summarizeOutcome(r).holdings?.xmrHolder).toEqual({ eth: true, xmr: true });
+    expect(summarizeOutcome(r).holdings?.xmrHolder).toEqual({ hype: true, xmr: true });
   });
   it("a claim on an unconfirmed lock leaves the XMR pending for both", () => {
     const r = runScenario({
       name: "pending", description: "", terms: marginTerms,
       steps: [
-        { at: 0, event: { type: "LockEth", by: "ethHolder" } },
+        { at: 0, event: { type: "LockHype", by: "hypeHolder" } },
         { at: 5, event: { type: "LockXmr", by: "xmrHolder" } },
-        { at: 10, event: { type: "SignalReady", by: "ethHolder" } },
+        { at: 10, event: { type: "SignalReady", by: "hypeHolder" } },
         { at: 20, event: { type: "Claim", by: "xmrHolder" } },
       ],
     });
-    expect(summarizeOutcome(r).holdings).toEqual({ ethHolder: { eth: false, xmr: false }, xmrHolder: { eth: true, xmr: false } });
+    expect(summarizeOutcome(r).holdings).toEqual({ hypeHolder: { hype: false, xmr: false }, xmrHolder: { hype: true, xmr: false } });
   });
 });
 
 describe("direction roles", () => {
-  it("the ETH holder always locks first and the XMR holder always locks second", () => {
+  it("the HYPE holder always locks first and the XMR holder always locks second", () => {
     for (const d of DIRECTIONS) {
       const i = directionInfo(d);
-      expect(i.locksFirst).toBe("ethHolder");
+      expect(i.locksFirst).toBe("hypeHolder");
       expect(i.locksSecond).toBe("xmrHolder");
       expect(partyOf(d, i.user)).toBe("user");
       expect(partyOf(d, i.operator)).toBe("operator");

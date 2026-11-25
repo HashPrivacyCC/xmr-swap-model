@@ -21,21 +21,21 @@ describe.each(DIRECTIONS)("%s claim safety scenarios", (d) => {
     expect(inMargin?.bExposed).toBe(false);
   });
 
-  it("ignoring the rule leaks b and the ETH holder takes both sides", () => {
+  it("ignoring the rule leaks b and the HYPE holder takes both sides", () => {
     expect(leak?.unsafeClaimSteps).toHaveLength(1);
     expect(leak?.bExposed).toBe(true);
     expect(leak?.finalState.phase).toBe("Refunded");
     expect(leak?.finalState.revealedA).toBe(true);
     const o = leak ? summarizeOutcome(leak) : null;
-    expect(o?.ethHolderTookBoth).toBe(true);
-    expect(o?.holdings?.ethHolder).toEqual({ eth: true, xmr: true });
-    expect(o?.holdings?.xmrHolder).toEqual({ eth: false, xmr: false });
+    expect(o?.hypeHolderTookBoth).toBe(true);
+    expect(o?.holdings?.hypeHolder).toEqual({ hype: true, xmr: true });
+    expect(o?.holdings?.xmrHolder).toEqual({ hype: false, xmr: false });
   });
 
   it("the XMR holder recovering first avoids the loss", () => {
     const sc = claimSafetyScenarios(d)[2]!;
     const r = runScenario({ ...sc, steps: [...sc.steps, { at: T1 + 20, event: { type: "RecoverXmr", by: "xmrHolder" } }] });
-    expect(summarizeOutcome(r).ethHolderTookBoth).toBe(false);
+    expect(summarizeOutcome(r).hypeHolderTookBoth).toBe(false);
   });
 });
 
@@ -52,7 +52,7 @@ describe("gas drip and relayed scenarios", () => {
     expect(r.trace.every((t) => t.ok)).toBe(true);
     expect(r.claimRoute).toBe("self-with-gas-drip");
     expect(r.unsafeClaimSteps).toEqual([]);
-    expect(summarizeOutcome(r).ethHolderTookBoth).toBe(false);
+    expect(summarizeOutcome(r).hypeHolderTookBoth).toBe(false);
   });
   it("relayed claim by the counterparty ends with the operator holding both", () => {
     const r = runScenario(relayedClaimByCounterparty);
@@ -60,7 +60,7 @@ describe("gas drip and relayed scenarios", () => {
     expect(r.trace.filter((t) => !t.ok).map((t) => t.error?.code)).toEqual(["DEADLINE_NOT_REACHED"]);
     expect(r.finalState.phase).toBe("Refunded");
     const o = summarizeOutcome(r);
-    expect(o.ethHolderTookBoth).toBe(true);
+    expect(o.hypeHolderTookBoth).toBe(true);
     expect(formatTrace(r)).toContain("outcome:");
   });
 });

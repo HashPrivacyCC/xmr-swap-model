@@ -4,18 +4,18 @@
  */
 export interface TimelockConfig {
   /** Block time of the chain that runs the swap contract. */
-  readonly ethSideBlockTimeSec: number;
+  readonly hypeSideBlockTimeSec: number;
   readonly moneroBlockTimeSec: number;
   /** Blocks before Monero outputs become spendable. */
   readonly moneroLockBlocks: number;
-  /** Confirmations the ETH holder waits for before signalling ready. */
+  /** Confirmations the HYPE holder waits for before signalling ready. */
   readonly requiredConfirmations: number;
   /** Monero blocks are random in time, so n blocks can take longer than n * 120 s. */
   readonly moneroBlockVarianceFactor: number;
-  /** Time for the XMR holder to see the ETH lock and broadcast the XMR lock. */
+  /** Time for the XMR holder to see the HYPE lock and broadcast the XMR lock. */
   readonly counterpartyLockAllowanceSec: number;
-  /** Time the ETH holder may be offline before T0 and still signal ready. */
-  readonly ethHolderOnlineMarginSec: number;
+  /** Time the HYPE holder may be offline before T0 and still signal ready. */
+  readonly hypeHolderOnlineMarginSec: number;
   /** Time the XMR holder may be offline between ready and T1 and still claim. */
   readonly xmrHolderOnlineMarginSec: number;
   /** Swap contract blocks allowed for the claim transaction to be included. */
@@ -24,13 +24,13 @@ export interface TimelockConfig {
 
 /** Placeholder defaults for every field of `TimelockConfig`. Illustrative, not research results. */
 export const DEFAULT_TIMELOCK_CONFIG: TimelockConfig = {
-  ethSideBlockTimeSec: 12,
+  hypeSideBlockTimeSec: 12,
   moneroBlockTimeSec: 120,
   moneroLockBlocks: 10,
   requiredConfirmations: 10,
   moneroBlockVarianceFactor: 2,
   counterpartyLockAllowanceSec: 3600,
-  ethHolderOnlineMarginSec: 4 * 3600,
+  hypeHolderOnlineMarginSec: 4 * 3600,
   xmrHolderOnlineMarginSec: 6 * 3600,
   claimInclusionBlocks: 20,
 };
@@ -43,9 +43,9 @@ export interface TimelockComponent {
 
 export interface TimelockPlan {
   readonly config: TimelockConfig;
-  /** Seconds from the ETH lock to T0. */
+  /** Seconds from the HYPE lock to T0. */
   readonly t0Sec: number;
-  /** Seconds from the ETH lock to T1. */
+  /** Seconds from the HYPE lock to T1. */
   readonly t1Sec: number;
   readonly t0Blocks: number;
   readonly t1Blocks: number;
@@ -72,7 +72,7 @@ export interface TimelockReport {
 export function resolveConfig(partial: Partial<TimelockConfig> = {}): TimelockConfig {
   const config = { ...DEFAULT_TIMELOCK_CONFIG, ...partial };
   const positive: (keyof TimelockConfig)[] = [
-    "ethSideBlockTimeSec",
+    "hypeSideBlockTimeSec",
     "moneroBlockTimeSec",
     "moneroLockBlocks",
     "requiredConfirmations",
@@ -81,7 +81,7 @@ export function resolveConfig(partial: Partial<TimelockConfig> = {}): TimelockCo
   ];
   const nonNegative: (keyof TimelockConfig)[] = [
     "counterpartyLockAllowanceSec",
-    "ethHolderOnlineMarginSec",
+    "hypeHolderOnlineMarginSec",
     "xmrHolderOnlineMarginSec",
   ];
   for (const k of positive) {
@@ -105,32 +105,32 @@ export function minimumT0Sec(c: TimelockConfig): number {
 
 /** Shortest T1 - T0 that still covers the claim window. */
 export function minimumClaimWindowSec(c: TimelockConfig): number {
-  return c.xmrHolderOnlineMarginSec + c.claimInclusionBlocks * c.ethSideBlockTimeSec;
+  return c.xmrHolderOnlineMarginSec + c.claimInclusionBlocks * c.hypeSideBlockTimeSec;
 }
 
 /**
- * Compute T0 and T1 as offsets from the ETH lock, both rounded up to whole
+ * Compute T0 and T1 as offsets from the HYPE lock, both rounded up to whole
  * blocks of the swap contract chain. Returns the plan with one explained
  * component per part. Throws a `RangeError` for an invalid config.
  */
 export function computeTimelocks(partial: Partial<TimelockConfig> = {}): TimelockPlan {
   const c = resolveConfig(partial);
   const confirmWait = c.requiredConfirmations * c.moneroBlockTimeSec * c.moneroBlockVarianceFactor;
-  const t0Raw = c.counterpartyLockAllowanceSec + confirmWait + c.ethHolderOnlineMarginSec;
-  const t0Sec = roundUpToBlocks(t0Raw, c.ethSideBlockTimeSec);
-  const claimWindow = roundUpToBlocks(minimumClaimWindowSec(c), c.ethSideBlockTimeSec);
+  const t0Raw = c.counterpartyLockAllowanceSec + confirmWait + c.hypeHolderOnlineMarginSec;
+  const t0Sec = roundUpToBlocks(t0Raw, c.hypeSideBlockTimeSec);
+  const claimWindow = roundUpToBlocks(minimumClaimWindowSec(c), c.hypeSideBlockTimeSec);
   const t1Sec = t0Sec + claimWindow;
   return {
     config: c,
     t0Sec,
     t1Sec,
-    t0Blocks: t0Sec / c.ethSideBlockTimeSec,
-    t1Blocks: t1Sec / c.ethSideBlockTimeSec,
+    t0Blocks: t0Sec / c.hypeSideBlockTimeSec,
+    t1Blocks: t1Sec / c.hypeSideBlockTimeSec,
     components: [
       {
         name: "counterpartyLockAllowance",
         seconds: c.counterpartyLockAllowanceSec,
-        explanation: "Time for the XMR holder to see the ETH lock, check the terms and broadcast the XMR lock. Part of T0.",
+        explanation: "Time for the XMR holder to see the HYPE lock, check the terms and broadcast the XMR lock. Part of T0.",
       },
       {
         name: "confirmationWait",
@@ -138,14 +138,14 @@ export function computeTimelocks(partial: Partial<TimelockConfig> = {}): Timeloc
         explanation: `${c.requiredConfirmations} Monero confirmations at ${c.moneroBlockTimeSec} s per block, scaled by ${c.moneroBlockVarianceFactor} for block time variance. Part of T0.`,
       },
       {
-        name: "ethHolderOnlineMargin",
-        seconds: c.ethHolderOnlineMarginSec,
-        explanation: "Slack so an ETH holder who is briefly offline can still signal ready before T0. Part of T0.",
+        name: "hypeHolderOnlineMargin",
+        seconds: c.hypeHolderOnlineMarginSec,
+        explanation: "Slack so an HYPE holder who is briefly offline can still signal ready before T0. Part of T0.",
       },
       {
         name: "claimWindow",
         seconds: claimWindow,
-        explanation: `Between ready and T1: the XMR holder's online margin plus ${c.claimInclusionBlocks} blocks of ${c.ethSideBlockTimeSec} s for inclusion. This is T1 - T0.`,
+        explanation: `Between ready and T1: the XMR holder's online margin plus ${c.claimInclusionBlocks} blocks of ${c.hypeSideBlockTimeSec} s for inclusion. This is T1 - T0.`,
       },
     ],
   };
@@ -183,7 +183,7 @@ export function validateTimelocks(
     "t0-covers-confirmations",
     t0Sec >= minT0,
     `T0 covers the lock allowance and ${c.requiredConfirmations} confirmations (needs ${minT0} s).`,
-    `T0 (${t0Sec} s) is shorter than the ${minT0} s needed for the XMR lock to be broadcast and reach ${c.requiredConfirmations} confirmations. The ETH holder could not signal ready in time on a valid lock.`,
+    `T0 (${t0Sec} s) is shorter than the ${minT0} s needed for the XMR lock to be broadcast and reach ${c.requiredConfirmations} confirmations. The HYPE holder could not signal ready in time on a valid lock.`,
   );
 
   add(
@@ -209,12 +209,12 @@ export function validateTimelocks(
     `The claim window T1 - T0 (${t1Sec - t0Sec} s) is shorter than the required ${minWindow} s. The XMR holder may not get a claim included.`,
   );
 
-  const aligned = t0Sec % c.ethSideBlockTimeSec === 0 && t1Sec % c.ethSideBlockTimeSec === 0;
+  const aligned = t0Sec % c.hypeSideBlockTimeSec === 0 && t1Sec % c.hypeSideBlockTimeSec === 0;
   add(
     "block-aligned",
     aligned,
-    `T0 and T1 are whole multiples of the ${c.ethSideBlockTimeSec} s block time.`,
-    `T0 and T1 should be whole multiples of the ${c.ethSideBlockTimeSec} s block time so the deadlines fall on block boundaries.`,
+    `T0 and T1 are whole multiples of the ${c.hypeSideBlockTimeSec} s block time.`,
+    `T0 and T1 should be whole multiples of the ${c.hypeSideBlockTimeSec} s block time so the deadlines fall on block boundaries.`,
   );
 
   return { valid: checks.every((k) => k.ok), checks };

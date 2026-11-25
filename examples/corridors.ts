@@ -1,6 +1,6 @@
 import { corridorGasLimit, corridorList, corridorProfile, corridorWindows } from "../src/index.js";
 
-console.log("Corridors in priority order, direct ETH<>XMR only. Illustrative numbers.\n");
+console.log("Corridors in priority order, direct HYPE<>XMR only. Illustrative numbers.\n");
 for (const c of corridorList()) {
   const p = corridorProfile(c.id);
   const w = corridorWindows(c.id);

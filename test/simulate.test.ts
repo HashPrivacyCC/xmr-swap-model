@@ -9,7 +9,7 @@ describe("runScenario", () => {
     const r = runScenario(happyPath);
     expect(r.trace.every((t) => t.ok)).toBe(true);
     expect(r.finalState.phase).toBe("Claimed");
-    expect(r.finalState.xmr).toBe("SweptByEthHolder");
+    expect(r.finalState.xmr).toBe("SweptByHypeHolder");
     expect(r.finalState.revealedB).toBe(true);
     expect(r.finalState.revealedA).toBe(false);
     expect(r.trace.map((t) => t.phaseAfter)).toEqual([
@@ -48,16 +48,16 @@ describe("runScenario", () => {
     expect(r.trace.at(-1)?.available).toEqual([]);
   });
 
-  it("bad ready on a missing lock is flagged and the ETH holder cannot sweep", () => {
+  it("bad ready on a missing lock is flagged and the HYPE holder cannot sweep", () => {
     const s: Scenario = {
       name: "bad-ready",
       description: "ready without a lock",
       terms: defaultTerms,
       steps: [
-        { at: 0, event: { type: "LockEth", by: "ethHolder" } },
-        { at: 10, event: { type: "SignalReady", by: "ethHolder" } },
+        { at: 0, event: { type: "LockHype", by: "hypeHolder" } },
+        { at: 10, event: { type: "SignalReady", by: "hypeHolder" } },
         { at: 20, event: { type: "Claim", by: "xmrHolder" } },
-        { at: 30, event: { type: "SweepXmr", by: "ethHolder" } },
+        { at: 30, event: { type: "SweepXmr", by: "hypeHolder" } },
       ],
     };
     const r = runScenario(s);
@@ -78,7 +78,7 @@ describe("runScenario", () => {
       runScenario({
         name: "bad-clock", description: "", terms: defaultTerms,
         steps: [
-          { at: 10, event: { type: "LockEth", by: "ethHolder" } },
+          { at: 10, event: { type: "LockHype", by: "hypeHolder" } },
           { at: 5, event: { type: "LockXmr", by: "xmrHolder" } },
         ],
       }),

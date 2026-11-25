@@ -148,6 +148,6 @@ export function relayerCounterpartyOutcome(t1At: number, relayerSubmitAt: number
     t1At,
     swapCompletes: false,
     relayerTakesBothSides: true,
-    explanation: "The relayer held b to T1 or later, refunded the ETH, and uses a and b to take the XMR. It ends with both sides.",
+    explanation: "The relayer held b to T1 or later, refunded the HYPE, and uses a and b to take the XMR. It ends with both sides.",
   };
 }

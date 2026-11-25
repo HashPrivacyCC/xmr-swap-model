@@ -1,5 +1,5 @@
 /** Roles are named as in docs/11-connection-monero.md of the protocol spec. */
-export type Role = "ethHolder" | "xmrHolder";
+export type Role = "hypeHolder" | "xmrHolder";
 
 /** Contract states from the spec, plus Aborted for a swap dropped before any lock. */
 export type Phase = "None" | "Funded" | "Ready" | "Claimed" | "Refunded" | "Aborted";
@@ -8,16 +8,16 @@ export type XmrStatus =
   | "NotLocked"
   | "Locked"
   | "Confirmed"
-  | "SweptByEthHolder"
+  | "SweptByHypeHolder"
   | "RecoveredByXmrHolder";
 
 /** Terms agreed off chain before anything is locked. Durations are seconds of swap contract time. */
 export interface SwapTerms {
-  readonly ethAmountWei: bigint;
+  readonly hypeAmountWei: bigint;
   readonly xmrAmountPiconero: bigint;
-  /** T0 is measured from the ETH lock. */
+  /** T0 is measured from the HYPE lock. */
   readonly t0DurationSec: number;
-  /** T1 is measured from the ETH lock and must be later than T0. */
+  /** T1 is measured from the HYPE lock and must be later than T0. */
   readonly t1DurationSec: number;
   /** Monero confirmations the XMR lock needs before it counts as confirmed. */
   readonly requiredConfirmations: number;
@@ -36,10 +36,10 @@ export interface SwapTerms {
 }
 
 /**
- * The ETH holder always locks first and the XMR holder always locks second.
+ * The HYPE holder always locks first and the XMR holder always locks second.
  * The direction only says which of them is the user and which is the operator.
  */
-export type Direction = "eth-to-xmr" | "xmr-to-eth";
+export type Direction = "hype-to-xmr" | "xmr-to-hype";
 
 export type Party = "user" | "operator";
 
@@ -80,14 +80,14 @@ export interface SwapState {
 
 export type SwapEvent =
   | { readonly type: "Abort"; readonly by: Role }
-  | { readonly type: "LockEth"; readonly by: "ethHolder" }
+  | { readonly type: "LockHype"; readonly by: "hypeHolder" }
   | { readonly type: "LockXmr"; readonly by: "xmrHolder" }
   | { readonly type: "ObserveXmrConfirmations"; readonly confirmations: number }
   | { readonly type: "XmrLockLost" }
-  | { readonly type: "SignalReady"; readonly by: "ethHolder" }
+  | { readonly type: "SignalReady"; readonly by: "hypeHolder" }
   | { readonly type: "Claim"; readonly by: "xmrHolder" }
-  | { readonly type: "Refund"; readonly by: "ethHolder" }
-  | { readonly type: "SweepXmr"; readonly by: "ethHolder" }
+  | { readonly type: "Refund"; readonly by: "hypeHolder" }
+  | { readonly type: "SweepXmr"; readonly by: "hypeHolder" }
   | { readonly type: "RecoverXmr"; readonly by: "xmrHolder" };
 
 export type SwapEventType = SwapEvent["type"];
@@ -154,7 +154,7 @@ export interface ScenarioResult {
   readonly finalState: SwapState;
   readonly direction: Direction | null;
   readonly claimRoute: ClaimRoute;
-  /** True when b became readable to the ETH holder without a valid claim. */
+  /** True when b became readable to the HYPE holder without a valid claim. */
   readonly bExposed: boolean;
   /** Step numbers of claims inside the safety margin or after T1. */
   readonly unsafeClaimSteps: readonly number[];

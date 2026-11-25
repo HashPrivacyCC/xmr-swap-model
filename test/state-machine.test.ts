@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { availableActions, createSwap, isFinal, transition } from "../src/index.js";
 import type { SwapEvent, SwapEventType, SwapState } from "../src/index.js";
 import {
-  abort, aborted, claim, claimed, conf10, funded, fundedLocked, lockEth, lockXmr, play, readyState,
+  abort, aborted, claim, claimed, conf10, funded, fundedLocked, lockHype, lockXmr, play, readyState,
   ready, recover, refund, refunded, sweep, terms,
 } from "./helpers.js";
 
@@ -24,7 +24,7 @@ describe("createSwap", () => {
     { t1DurationSec: 500 },
     { requiredConfirmations: 0 },
     { requiredConfirmations: 1.5 },
-    { ethAmountWei: 0n },
+    { hypeAmountWei: 0n },
     { xmrAmountPiconero: 0n },
   ])("rejects bad terms %o", (patch) => {
     expect(() => createSwap({ ...terms, ...patch })).toThrow(RangeError);
@@ -32,8 +32,8 @@ describe("createSwap", () => {
 });
 
 describe("valid transitions", () => {
-  it("None -> Funded on LockEth, sets T0 and T1 from the lock time", () => {
-    const r = transition(createSwap(terms), lockEth, 100);
+  it("None -> Funded on LockHype, sets T0 and T1 from the lock time", () => {
+    const r = transition(createSwap(terms), lockHype, 100);
     expect(r.ok && r.state.phase).toBe("Funded");
     if (r.ok) {
       expect(r.state.t0At).toBe(1100);
@@ -42,7 +42,7 @@ describe("valid transitions", () => {
     }
   });
   it("None -> Aborted on Abort by either role", () => {
-    for (const by of ["ethHolder", "xmrHolder"] as const) {
+    for (const by of ["hypeHolder", "xmrHolder"] as const) {
       const r = transition(createSwap(terms), { type: "Abort", by }, 5);
       expect(r.ok && r.state.phase).toBe("Aborted");
     }
@@ -52,7 +52,7 @@ describe("valid transitions", () => {
     expect(r.ok && r.state.xmr).toBe("Locked");
   });
   it("confirmations below the target keep Locked, at the target move to Confirmed", () => {
-    const s = play([[0, lockEth], [1, lockXmr]]);
+    const s = play([[0, lockHype], [1, lockXmr]]);
     const a = transition(s, { type: "ObserveXmrConfirmations", confirmations: 9 }, 2);
     expect(a.ok && a.state.xmr).toBe("Locked");
     const b = transition(s, conf10, 2);
@@ -89,9 +89,9 @@ describe("valid transitions", () => {
     const r = transition(readyState(), refund, 3000);
     expect(r.ok && r.state.phase).toBe("Refunded");
   });
-  it("Claimed -> sweep by the ETH holder with a confirmed lock", () => {
+  it("Claimed -> sweep by the HYPE holder with a confirmed lock", () => {
     const r = transition(claimed(), sweep, 50);
-    expect(r.ok && r.state.xmr).toBe("SweptByEthHolder");
+    expect(r.ok && r.state.xmr).toBe("SweptByHypeHolder");
   });
   it("Refunded -> recover by the XMR holder with a confirmed lock", () => {
     const r = transition(refunded(), recover, 2000);
@@ -99,7 +99,7 @@ describe("valid transitions", () => {
   });
   it("lateClaimAllowed keeps Claim valid after T1 until a refund lands", () => {
     const late = { ...terms, lateClaimAllowed: true };
-    const s = play([[0, lockEth], [10, lockXmr], [20, conf10], [30, ready]], late);
+    const s = play([[0, lockHype], [10, lockXmr], [20, conf10], [30, ready]], late);
     const r = transition(s, claim, 9999);
     expect(r.ok && r.state.phase).toBe("Claimed");
   });
@@ -137,7 +137,7 @@ const states: Record<string, () => SwapState> = {
 
 const allowedPhases: Record<string, readonly string[]> = {
   Abort: ["None"],
-  LockEth: ["None"],
+  LockHype: ["None"],
   LockXmr: ["Funded"],
   ObserveXmrConfirmations: ["Funded", "Ready"],
   XmrLockLost: ["Funded", "Ready"],
@@ -149,7 +149,7 @@ const allowedPhases: Record<string, readonly string[]> = {
 };
 
 const events: SwapEvent[] = [
-  abort, lockEth, lockXmr, { type: "ObserveXmrConfirmations", confirmations: 10 }, { type: "XmrLockLost" },
+  abort, lockHype, lockXmr, { type: "ObserveXmrConfirmations", confirmations: 10 }, { type: "XmrLockLost" },
   ready, claim, refund, sweep, recover,
 ];
 
@@ -185,13 +185,13 @@ describe("invalid phase transitions are rejected", () => {
 describe("actor checks", () => {
   it("rejects the wrong role", () => {
     const wrong: [SwapState, unknown, number][] = [
-      [createSwap(terms), { type: "LockEth", by: "xmrHolder" }, 1],
-      [funded(), { type: "LockXmr", by: "ethHolder" }, 10],
+      [createSwap(terms), { type: "LockHype", by: "xmrHolder" }, 1],
+      [funded(), { type: "LockXmr", by: "hypeHolder" }, 10],
       [fundedLocked(), { type: "SignalReady", by: "xmrHolder" }, 30],
-      [readyState(), { type: "Claim", by: "ethHolder" }, 40],
+      [readyState(), { type: "Claim", by: "hypeHolder" }, 40],
       [readyState(), { type: "Refund", by: "xmrHolder" }, 5000],
       [claimed(), { type: "SweepXmr", by: "xmrHolder" }, 50],
-      [refunded(), { type: "RecoverXmr", by: "ethHolder" }, 2000],
+      [refunded(), { type: "RecoverXmr", by: "hypeHolder" }, 2000],
     ];
     for (const [s, e, now] of wrong) expect(code(s, e as SwapEvent, now)).toBe("WRONG_ACTOR");
   });
@@ -199,7 +199,7 @@ describe("actor checks", () => {
 
 describe("Monero side rules", () => {
   it("LockXmr twice is rejected", () => {
-    const s = play([[0, lockEth], [1, lockXmr]]);
+    const s = play([[0, lockHype], [1, lockXmr]]);
     expect(code(s, lockXmr, 2)).toBe("INVALID_XMR_STATE");
   });
   it("observing confirmations with no lock is rejected", () => {
@@ -214,48 +214,48 @@ describe("Monero side rules", () => {
     expect(code(funded(), { type: "XmrLockLost" }, 5)).toBe("INVALID_XMR_STATE");
   });
   it("sweep after claim with no XMR lock is rejected", () => {
-    const s = play([[0, lockEth], [5, ready], [6, claim]]);
+    const s = play([[0, lockHype], [5, ready], [6, claim]]);
     expect(code(s, sweep, 7)).toBe("INVALID_XMR_STATE");
     expect(s.readyWithoutConfirmedLock).toBe(true);
   });
   it("sweep with an unconfirmed lock is rejected until it matures", () => {
-    const s = play([[0, lockEth], [1, lockXmr], [2, ready], [3, claim]]);
+    const s = play([[0, lockHype], [1, lockXmr], [2, ready], [3, claim]]);
     expect(code(s, sweep, 4)).toBe("XMR_NOT_SPENDABLE");
   });
   it("recover with an unconfirmed lock is rejected", () => {
-    const s = play([[0, lockEth], [1, lockXmr], [2, refund]]);
+    const s = play([[0, lockHype], [1, lockXmr], [2, refund]]);
     expect(code(s, recover, 3)).toBe("XMR_NOT_SPENDABLE");
   });
   it("recover with no XMR lock is rejected", () => {
-    const s = play([[0, lockEth], [2, refund]]);
+    const s = play([[0, lockHype], [2, refund]]);
     expect(code(s, recover, 3)).toBe("INVALID_XMR_STATE");
   });
   it("a reorg after Ready makes the later sweep impossible", () => {
-    const s = play([[0, lockEth], [1, lockXmr], [2, conf10], [3, ready], [4, { type: "XmrLockLost" }], [5, claim]]);
+    const s = play([[0, lockHype], [1, lockXmr], [2, conf10], [3, ready], [4, { type: "XmrLockLost" }], [5, claim]]);
     expect(s.xmr).toBe("NotLocked");
     expect(code(s, sweep, 6)).toBe("INVALID_XMR_STATE");
   });
   it("a second sweep is rejected", () => {
-    const s = play([[0, lockEth], [1, lockXmr], [2, conf10], [3, ready], [4, claim], [5, sweep]]);
+    const s = play([[0, lockHype], [1, lockXmr], [2, conf10], [3, ready], [4, claim], [5, sweep]]);
     expect(code(s, sweep, 6)).toBe("XMR_NOT_SPENDABLE");
   });
 });
 
 describe("clock", () => {
   it("rejects time going backwards", () => {
-    expect(code(play([[100, lockEth]]), lockXmr, 50)).toBe("CLOCK_REGRESSION");
+    expect(code(play([[100, lockHype]]), lockXmr, 50)).toBe("CLOCK_REGRESSION");
   });
   it("rejects a non-finite or negative now", () => {
-    expect(code(createSwap(terms), lockEth, Number.NaN)).toBe("INVALID_ARGUMENT");
-    expect(code(createSwap(terms), lockEth, -1)).toBe("INVALID_ARGUMENT");
+    expect(code(createSwap(terms), lockHype, Number.NaN)).toBe("INVALID_ARGUMENT");
+    expect(code(createSwap(terms), lockHype, -1)).toBe("INVALID_ARGUMENT");
   });
 });
 
 describe("availableActions (Monero observation events ignored)", () => {
   const types = (s: SwapState, now: number): SwapEventType[] =>
     availableActions(s, now).filter((t) => t !== "ObserveXmrConfirmations" && t !== "XmrLockLost");
-  it("None offers Abort and LockEth", () => {
-    expect(types(createSwap(terms), 0)).toEqual(["Abort", "LockEth"]);
+  it("None offers Abort and LockHype", () => {
+    expect(types(createSwap(terms), 0)).toEqual(["Abort", "LockHype"]);
   });
   it("Funded before T0 with a confirmed lock offers ready and refund", () => {
     expect(types(fundedLocked(), 100)).toEqual(["SignalReady", "Refund"]);

@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { CHAIN_PROFILES, defaultWindowInputs, recommendWindows } from "../src/index.js";
 import type { WindowInputs } from "../src/index.js";
 
-const l1 = CHAIN_PROFILES["ethereum-l1"];
-const l2 = CHAIN_PROFILES["layer-2-rollup"];
+const l1 = CHAIN_PROFILES["hyperevm-l1"];
+const l2 = CHAIN_PROFILES["elysium-l2"];
 
 describe("recommendWindows defaults", () => {
-  it("pins the default numbers for the Ethereum profile", () => {
+  it("pins the default numbers for the HyperEVM profile", () => {
     // 3600 + 2400 + 2 * 30 + 30 + 14400 = 20490, rounded up to 12 s blocks.
     const w = recommendWindows({ profile: l1 });
     expect(w.t0Sec).toBe(20_496);
@@ -68,7 +68,7 @@ describe("recommendWindows edge values", () => {
   });
 
   it("rejects each non-negative input when negative or non-finite", () => {
-    const keys = ["counterpartyLockAllowanceSec", "ethHolderOnlineMarginSec", "xmrHolderOnlineMarginSec", "detectionPollSec", "clockSkewSec"] as const;
+    const keys = ["counterpartyLockAllowanceSec", "hypeHolderOnlineMarginSec", "xmrHolderOnlineMarginSec", "detectionPollSec", "clockSkewSec"] as const;
     for (const k of keys) {
       for (const bad of [-1, Number.NaN, Number.POSITIVE_INFINITY]) {
         expect(() => recommendWindows({ profile: l1, [k]: bad } as Partial<WindowInputs> & Pick<WindowInputs, "profile">)).toThrow(RangeError);
@@ -101,9 +101,9 @@ describe("recommendWindows monotonicity", () => {
     expect(b.claimWindowSec).toBeGreaterThan(a.claimWindowSec);
   });
 
-  it("only T0 grows when the ETH holder needs more online margin", () => {
-    const a = recommendWindows({ profile: l1, ethHolderOnlineMarginSec: 3600 });
-    const b = recommendWindows({ profile: l1, ethHolderOnlineMarginSec: 7200 });
+  it("only T0 grows when the HYPE holder needs more online margin", () => {
+    const a = recommendWindows({ profile: l1, hypeHolderOnlineMarginSec: 3600 });
+    const b = recommendWindows({ profile: l1, hypeHolderOnlineMarginSec: 7200 });
     expect(b.t0Sec).toBeGreaterThan(a.t0Sec);
     expect(b.claimWindowSec).toBe(a.claimWindowSec);
   });

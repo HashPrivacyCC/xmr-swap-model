@@ -10,10 +10,10 @@ const base: Scenario = {
   description: "",
   terms: { ...terms, claimSafetyMarginSec: 300 },
   steps: [
-    { at: 0, event: { type: "LockEth", by: "ethHolder" } },
+    { at: 0, event: { type: "LockHype", by: "hypeHolder" } },
     { at: 10, event: { type: "LockXmr", by: "xmrHolder" } },
     { at: 20, event: { type: "ObserveXmrConfirmations", confirmations: 10 } },
-    { at: 30, event: { type: "SignalReady", by: "ethHolder" } },
+    { at: 30, event: { type: "SignalReady", by: "hypeHolder" } },
   ],
 };
 const withClaim = (at: number): Scenario => ({
@@ -86,10 +86,10 @@ describe("claimSafetyMarginSec in terms", () => {
   it("does not change what the state machine accepts", () => {
     let s = createSwap({ ...terms, claimSafetyMarginSec: 300 });
     for (const [at, e] of [
-      [0, { type: "LockEth", by: "ethHolder" }],
+      [0, { type: "LockHype", by: "hypeHolder" }],
       [10, { type: "LockXmr", by: "xmrHolder" }],
       [20, { type: "ObserveXmrConfirmations", confirmations: 10 }],
-      [30, { type: "SignalReady", by: "ethHolder" }],
+      [30, { type: "SignalReady", by: "hypeHolder" }],
     ] as const) {
       const r = transition(s, e, at);
       if (!r.ok) throw new Error("setup failed");
@@ -129,7 +129,7 @@ describe("simulator flags", () => {
       terms: { ...base.terms, lateClaimAllowed: true },
       steps: [
         ...base.steps,
-        { at: 3000, event: { type: "Refund", by: "ethHolder" } },
+        { at: 3000, event: { type: "Refund", by: "hypeHolder" } },
         { at: 3001, event: { type: "Claim", by: "xmrHolder" } },
       ],
     });
@@ -139,7 +139,7 @@ describe("simulator flags", () => {
   it("a claim by the wrong role does not count as a leak", () => {
     const r = runScenario({
       ...base,
-      steps: [...base.steps, { at: 40, event: { type: "Claim", by: "ethHolder" as never } }],
+      steps: [...base.steps, { at: 40, event: { type: "Claim", by: "hypeHolder" as never } }],
     });
     expect(r.trace.at(-1)?.ok).toBe(false);
     expect(r.bExposed).toBe(false);

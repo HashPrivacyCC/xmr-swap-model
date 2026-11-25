@@ -77,7 +77,7 @@ export function formatTrace(result: ScenarioResult): string {
       lines.push(`${head}  REJECTED ${t.error?.code}: ${t.error?.message}`);
     }
     if (t.claimSafety && t.claimSafety.zone !== "safe") lines.push(`             UNSAFE CLAIM (${t.claimSafety.zone}): ${t.claimSafety.explanation}`);
-    if (t.leaksB) lines.push("             LEAK: the claim was rejected but b was in its data, so the ETH holder can read it.");
+    if (t.leaksB) lines.push("             LEAK: the claim was rejected but b was in its data, so the HYPE holder can read it.");
     if (t.note) lines.push(`             ${t.note}`);
   }
   const s = result.finalState;

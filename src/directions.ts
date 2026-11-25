@@ -1,14 +1,14 @@
 import type { Direction, Party, Role, ScenarioResult } from "./types.js";
 
-export const DIRECTIONS: readonly Direction[] = ["eth-to-xmr", "xmr-to-eth"];
+export const DIRECTIONS: readonly Direction[] = ["hype-to-xmr", "xmr-to-hype"];
 
 export interface DirectionInfo {
   readonly direction: Direction;
-  readonly userHolds: "ETH" | "XMR";
-  readonly operatorHolds: "ETH" | "XMR";
+  readonly userHolds: "HYPE" | "XMR";
+  readonly operatorHolds: "HYPE" | "XMR";
   readonly user: Role;
   readonly operator: Role;
-  /** Always the ETH holder, in both directions. */
+  /** Always the HYPE holder, in both directions. */
   readonly locksFirst: Role;
   /** Always the XMR holder, in both directions. */
   readonly locksSecond: Role;
@@ -16,33 +16,33 @@ export interface DirectionInfo {
 }
 
 /**
- * The ETH holder locks first and the XMR holder locks second, whatever the
- * direction. In eth-to-xmr the user is the ETH holder and so locks first. In
- * xmr-to-eth the operator is the ETH holder and locks first, and the user
+ * The HYPE holder locks first and the XMR holder locks second, whatever the
+ * direction. In hype-to-xmr the user is the HYPE holder and so locks first. In
+ * xmr-to-hype the operator is the HYPE holder and locks first, and the user
  * locks XMR second.
  */
 export function directionInfo(direction: Direction): DirectionInfo {
-  if (direction === "eth-to-xmr") {
+  if (direction === "hype-to-xmr") {
     return {
       direction,
-      userHolds: "ETH",
+      userHolds: "HYPE",
       operatorHolds: "XMR",
-      user: "ethHolder",
+      user: "hypeHolder",
       operator: "xmrHolder",
-      locksFirst: "ethHolder",
+      locksFirst: "hypeHolder",
       locksSecond: "xmrHolder",
-      summary: "User holds ETH and locks first. Operator holds XMR and locks second.",
+      summary: "User holds HYPE and locks first. Operator holds XMR and locks second.",
     };
   }
   return {
     direction,
     userHolds: "XMR",
-    operatorHolds: "ETH",
+    operatorHolds: "HYPE",
     user: "xmrHolder",
-    operator: "ethHolder",
-    locksFirst: "ethHolder",
+    operator: "hypeHolder",
+    locksFirst: "hypeHolder",
     locksSecond: "xmrHolder",
-    summary: "User holds XMR and locks second. Operator holds ETH and locks first.",
+    summary: "User holds XMR and locks second. Operator holds HYPE and locks first.",
   };
 }
 
@@ -54,7 +54,7 @@ export interface LockedFunds {
   readonly role: Role;
   /** Only set when a direction is given. */
   readonly party: Party | null;
-  readonly asset: "ETH" | "XMR";
+  readonly asset: "HYPE" | "XMR";
   readonly lockedAt: number;
   /** Null when the funds are still locked or unspent at the end of the trace. */
   readonly releasedAt: number | null;
@@ -65,7 +65,7 @@ export interface LockedFunds {
 
 /**
  * Who has funds locked and for how long, read from a scenario trace.
- * ETH is released when the swap closes (claim or refund). XMR is released when
+ * HYPE is released when the swap closes (claim or refund). XMR is released when
  * it is swept or recovered. A lock never released is measured to the last step.
  */
 export function fundsLocked(result: ScenarioResult, direction: Direction | null = result.direction): LockedFunds[] {
@@ -74,17 +74,17 @@ export function fundsLocked(result: ScenarioResult, direction: Direction | null 
   const partyFor = (role: Role): Party | null => (direction ? partyOf(direction, role) : null);
   const out: LockedFunds[] = [];
 
-  const ethLock = ok.find((t) => t.event.type === "LockEth");
-  if (ethLock) {
+  const hypeLock = ok.find((t) => t.event.type === "LockHype");
+  if (hypeLock) {
     const closed = result.finalState.closedAt;
     const releasedAt = closed ?? null;
     out.push({
-      role: "ethHolder",
-      party: partyFor("ethHolder"),
-      asset: "ETH",
-      lockedAt: ethLock.at,
+      role: "hypeHolder",
+      party: partyFor("hypeHolder"),
+      asset: "HYPE",
+      lockedAt: hypeLock.at,
       releasedAt,
-      lockedForSec: (releasedAt ?? end) - ethLock.at,
+      lockedForSec: (releasedAt ?? end) - hypeLock.at,
       stillLocked: releasedAt === null,
     });
   }
