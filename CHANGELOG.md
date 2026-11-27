@@ -30,6 +30,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - JSDoc on the timelock calculator, gas drip and `recommendGasLimit` exports. No behavior change.
 - CI now also runs the build.
 - `getCorridor`, `corridorProfile` and `corridorWindows` now throw a `RangeError` for an unknown corridor id instead of failing later on an undefined value.
+- Rebranded from Murk Privacy to Murk Privacy. The package is now `@murkprivacy/xmr-swap-model`.
+- The ETH side of the swap is now the HYPE side on Elysium. The roles are `hypeHolder` and `xmrHolder`, the directions are `hype-to-xmr` and `xmr-to-hype`, and the examples and npm scripts follow. The state machine logic is unchanged.
+- Corridors are now Elysium and HyperEVM, replacing Robinhood Chain, Base and Ethereum. The chain profiles are `elysium-l2` and `hyperevm-l1`. The numbers are the same illustrative placeholders as before.
 
 ## [0.2.0] - 2026-10-22
 
