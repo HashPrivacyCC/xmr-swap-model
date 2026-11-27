@@ -111,6 +111,12 @@ Taken from the spec: HYPE holder (secret `a`, point `A`), XMR holder (secret `b`
 - Griefing: the spec has no bond, so a silent counterparty can only cost the other side time. The free option is explicit now: the HYPE holder alone decides how long the XMR stays locked once both have locked. The model has no punishment beyond a failed swap.
 - The cross-curve equality proof, counterparty discovery and private funding of the lock are out of scope here and open in the spec.
 
+## Related repositories
+
+- [protocol-spec](https://github.com/MurkPrivacy/protocol-spec): the written design of Murk Privacy.
+- [shielded-pool-model](https://github.com/MurkPrivacy/shielded-pool-model): a research model of a note-based shielded pool. Not a working pool.
+- [elysium-connections-model](https://github.com/MurkPrivacy/elysium-connections-model): a research model of how value moves between Hyperliquid, HyperEVM and Murk Privacy on Elysium. Not a working bridge.
+
 ## Contributing
 
 Issues and discussion are welcome, especially ones that find a state the model gets wrong. Code contributions are not accepted for now. See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports go through [SECURITY.md](SECURITY.md). Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).
